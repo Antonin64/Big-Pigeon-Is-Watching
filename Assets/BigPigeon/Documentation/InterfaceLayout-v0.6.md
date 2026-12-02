@@ -1,0 +1,6 @@
+# Interface review v0.6
+
+Finished: 678 screens, 28886 controls, 0 issues
+
+Languages: French, English, Korean. All campaign stages, both operation tabs, HUD, 20 briefings, menus, guide, reports, options. Five agents. GUI measured after font selection during Repaint.
+

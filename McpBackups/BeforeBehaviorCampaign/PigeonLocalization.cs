@@ -1,0 +1,34 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+namespace BigPigeon
+{
+    public static partial class L
+    {
+        // The JSON resource is the single source for all three languages.
+        static readonly Dictionary<string,string[]> catalog=new Dictionary<string,string[]>();
+        public static string T(string key)
+        {
+            string[] values;
+            return catalog.TryGetValue(key,out values)?values[UnityEngine.Mathf.Clamp(PigeonOptions.Current.language,0,2)]:"["+key+"]";
+        }
+        public static string F(string key,params object[] args){return string.Format(CultureInfo.InvariantCulture,T(key),args);}
+        public static IEnumerable<KeyValuePair<string,string[]>> Entries {get{return catalog;}}
+        public static bool Contains(string key){return catalog.ContainsKey(key);}
+        public static string Sector(int i){return T("sector"+UnityEngine.Mathf.Clamp(i,0,2));}
+    }
+    [Serializable] public class AgencyLog
+    {
+        public string time,key;public string[] args;
+        public string Render()
+        {
+            object[] values=new object[args.Length];for(int i=0;i<args.Length;i++)values[i]=args[i];
+            if((key=="log.sector")&&values.Length>1){int sector;if(int.TryParse(args[1],out sector))values[1]=L.Sector(sector);}
+            if(key=="c.log.supply"&&args.Length>0)values[0]=L.T("c.item."+args[0]);
+            if(key=="c.log.relay"&&args.Length>0)values[0]=L.Sector(int.Parse(args[0]));
+            return time+"  "+L.F(key,values);
+        }
+    }
+}
+
+
