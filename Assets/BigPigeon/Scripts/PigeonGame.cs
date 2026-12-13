@@ -52,7 +52,7 @@ namespace BigPigeon
         public CityProgress cityProgress=new CityProgress();public CitySystem city;
         public PigeonPolicy policy;public PigeonSynergies synergies;public Transform dynamicRoot;
         public int ReportReward,ReportCost;
-        float dangerTick;Transform mayor;Font worldFont;
+        float dangerTick;Transform mayor;Font worldFont;bool ownsWorldFont;
         public const int LastDay=30;
         public const string SaveKey="BigPigeon.Campaign.v1";
 #if UNITY_EDITOR
@@ -141,7 +141,7 @@ namespace BigPigeon
             ClearBirds();SetDefaultBirds();foreach(var b in birds)Spawn(b);
             cityProgress=new CityProgress();city.Ensure(false);story=new SeagullStory();day=1;funds=240;stock=12;lens=0;bunker=0;successfulDays=0;selected=0;
             mainMenu=false;campaignActive=true;running=false;finished=false;report=false;paused=false;optionsOpen=false;upgrades=false;briefing=true;
-            log.Clear();ResetDay();help=PigeonOptions.Current.tutorial;
+            log.Clear();ResetDay();help=false;guidedStart=PigeonOptions.Current.tutorial;
         }
         public void ContinueCampaign()
         {
@@ -151,7 +151,7 @@ namespace BigPigeon
             selected=0;mainMenu=false;campaignActive=true;running=false;finished=false;report=false;paused=false;optionsOpen=false;help=false;upgrades=false;briefing=true;
             log.Clear();ResetDay();
         }
-        public void ReturnToMenu(){opsOpen=false;mainMenu=true;campaignActive=false;running=false;paused=false;briefing=false;report=false;optionsOpen=false;help=false;upgrades=false;}
+        public void ReturnToMenu(){lesson=Lesson.Off;opsOpen=false;mainMenu=true;campaignActive=false;running=false;paused=false;briefing=false;report=false;optionsOpen=false;help=false;upgrades=false;}
         public void OpenOptions(){optionsOpen=true;if(running)paused=true;}
         public void CloseOptions(){PigeonOptions.Save();ApplyOptions();optionsOpen=false;}
         public void ToggleView(){PigeonOptions.Current.cameraMode=1-PigeonOptions.Current.cameraMode;PigeonOptions.Save();ApplyOptions();}
@@ -167,6 +167,7 @@ namespace BigPigeon
         {
             var obj=birdPrefab!=null?Instantiate(birdPrefab,dynamicRoot):PigeonWorld.Bird(dynamicRoot,b.name);
             obj.name=b.name;b.body=obj.transform;b.body.position=zones[Mathf.Clamp(b.sector,0,2)]+new Vector3(.6f*birds.IndexOf(b),.12f,-2);
+            PigeonWorld.FitLenses(b.body);
             b.renderers=obj.GetComponentsInChildren<Renderer>();b.head=obj.transform.Find("Head");b.neck=obj.transform.Find("Neck");
             b.camera=new GameObject("POV | "+b.name).AddComponent<Camera>();b.camera.transform.SetParent(dynamicRoot);
             b.camera.nearClipPlane=.04f;b.camera.farClipPlane=95;b.camera.clearFlags=CameraClearFlags.SolidColor;b.camera.backgroundColor=PigeonWorld.Hex("B9C4AC");b.camera.depth=-10-birds.IndexOf(b);
@@ -182,14 +183,17 @@ namespace BigPigeon
         public void RefreshWorldLanguage()
         {
             var root=GameObject.Find("BP | PARC DES MIETTES");if(root==null)return;
-            if(worldFont!=null)Destroy(worldFont);
-            worldFont=Font.CreateDynamicFontFromOSFont(PigeonOptions.Current.language==2?"Malgun Gothic":"Arial",48);
+            if(ownsWorldFont&&worldFont!=null)Destroy(worldFont);
+            ownsWorldFont=PigeonOptions.Current.language!=2;
+            worldFont=BunkerTerminal.TextFont(Font.GetOSInstalledFontNames(),48,!ownsWorldFont);
+            if(worldFont==null)return;
             string text=L.T("world.fries");worldFont.RequestCharactersInTexture(text,48,FontStyle.Normal);
             foreach(var mesh in root.GetComponentsInChildren<TextMesh>(true)){mesh.font=worldFont;mesh.fontSize=48;mesh.text=text;mesh.GetComponent<Renderer>().sharedMaterial=worldFont.material;}
         }
         public void ApplyOptions(){RefreshWorldLanguage();foreach(var b in birds)if(b.camera!=null){SetFeedResolution(b);FollowCamera(b,true);}}
         void ResetDay()
         {
+            guidedStart=false;lesson=Lesson.Off;
             opsOpen=false;foodSpentToday=0;ReportSales=0;
             duration=PigeonOptions.Current.daySeconds;speed=PigeonOptions.Current.defaultSpeed;
             dangerTick=0;elapsed=0;progress=0;todayFries=0;penalties=0;threat=.12f;targetConfirmed=false;endedAtDeadline=false;
@@ -213,7 +217,7 @@ namespace BigPigeon
             foreach(var b in birds){b.body.position=zones[b.sector]+new Vector3(0,.12f,-3);b.destination=b.body.position;b.focus=TargetPosition();FollowCamera(b,true);}
             if(campaignActive)Save();
         }
-        public void Launch(){mainMenu=false;campaignActive=true;PigeonSound.Coo();briefing=false;running=true;paused=false;upgrades=false;AddLog("log.launch",day);}
+        public void Launch(){BeginLesson();opsOpen=false;mainMenu=false;campaignActive=true;PigeonSound.Coo();briefing=false;running=true;paused=false;upgrades=false;AddLog("log.launch",day);}
         public void AddLog(string key,params object[] args)
         {
             var values=new string[args.Length];for(int i=0;i<args.Length;i++)values[i]=Convert.ToString(args[i],System.Globalization.CultureInfo.InvariantCulture);
@@ -273,13 +277,13 @@ namespace BigPigeon
         public void ConfirmHuman(int id)
         {
             if(!running||InputBlocked||id<0||id>=humans.Length||birds[selected].caught>0)return;
-            if(campaign.Confirm(id,selected)){PigeonSound.Coo();Result(birds[selected],"action.proof");AddLog("log.confirm");}
+            if(campaign.Confirm(id,selected)){if(Guiding&&Success)lesson=Lesson.Finish;PigeonSound.Coo();Result(birds[selected],"action.proof");AddLog("log.confirm");}
         }
         public void ConfirmMayor(){if(running&&!InputBlocked&&birds[selected].caught<=0&&campaign.Confirm(5,selected)){Result(birds[selected],"action.proof");AddLog("log.mayor");}}
         public void EndDay(){EndDay(false);}
         public void EndDay(bool deadline)
         {
-            if(!running)return;endedAtDeadline=deadline;running=false;paused=false;report=true;briefing=false;
+            if(!running)return;lesson=Lesson.Off;endedAtDeadline=deadline;running=false;paused=false;report=true;briefing=false;
             ReportReward=Success?100+day*4:15;ReportCost=Mathf.Max(18,40-bunker*10)+birds.Count*6;
             if(Success)successfulDays++;
             int sold=Mathf.Min(Mathf.Max(0,todayFries-foodSpentToday),Mathf.Max(0,stock-birds.Count*2));
@@ -306,7 +310,7 @@ namespace BigPigeon
                 {
                     if(opsOpen)opsOpen=false;else if(optionsOpen)CloseOptions();else if(help)help=false;else if(upgrades)CloseCity();else if(running)paused=!paused;
                 }
-                if(!InputBlocked)
+                if(!InputBlocked&&!Guiding)
                 {
                     if(k.digit1Key.wasPressedThisFrame)Select(0);if(k.digit2Key.wasPressedThisFrame)Select(1);if(k.digit3Key.wasPressedThisFrame)Select(2);
                     if(k.digit4Key.wasPressedThisFrame)Select(3);if(k.digit5Key.wasPressedThisFrame)Select(4);
@@ -320,7 +324,7 @@ namespace BigPigeon
         }
         public void Step(float dt)
         {
-            if(!running||InputBlocked)return;
+            if(!running||InputBlocked||LessonWaiting)return;
             elapsed+=dt;PositionHumans(elapsed);
             bool hostile=campaign.Hostile;threat=Mathf.Clamp01(threat+dt*(hostile?.006f+story.pressure*.0008f:.001f)+(story.approach==2?dt*.002f:0));
             synergies.Tick(dt);city.Tick(dt);
@@ -334,6 +338,7 @@ namespace BigPigeon
             }
             foreach(var b in birds)TickBird(b,dt);
             tech.Tick(dt);comic.Tick(dt);extension.Tick(dt);campaign.Tick(dt);
+            CheckScan();
             dangerTick+=dt;
             if(dangerTick>12){dangerTick=0;if(threat>.82f&&hostile){funds-=8;penalties+=8;AddLog("log.damage");threat-=.12f;}}
             if(elapsed>=duration)EndDay(true);
@@ -456,7 +461,7 @@ namespace BigPigeon
         void OnDestroy()
         {
             if(city!=null)city.Dispose();
-            if(worldFont!=null)Destroy(worldFont);
+            if(ownsWorldFont&&worldFont!=null)Destroy(worldFont);
             RenderPipelineManager.beginCameraRendering-=BeforeCamera;RenderPipelineManager.endCameraRendering-=AfterCamera;
             foreach(var b in birds)if(b.feed!=null){b.feed.Release();Destroy(b.feed);}if(Instance==this)Instance=null;
         }

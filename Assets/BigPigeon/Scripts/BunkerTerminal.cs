@@ -5,64 +5,96 @@ namespace BigPigeon
     public partial class BunkerTerminal : MonoBehaviour
     {
         PigeonGame G {get{return PigeonGame.Instance;}}
-        readonly Color bg=PigeonWorld.Hex("101D1F"),panel=PigeonWorld.Hex("17282A"),line=PigeonWorld.Hex("344746"),ink=PigeonWorld.Hex("E7E6D2"),muted=PigeonWorld.Hex("9DAFA7"),mint=PigeonWorld.Hex("ADCFAB"),gold=PigeonWorld.Hex("E3BD73"),red=PigeonWorld.Hex("EEA18A");
+        readonly Color bg=PigeonWorld.Hex("0D1B22"),panel=PigeonWorld.Hex("162C35"),line=PigeonWorld.Hex("43616A"),ink=PigeonWorld.Hex("FFF1D2"),muted=PigeonWorld.Hex("B4C8C7"),mint=PigeonWorld.Hex("84DBCD"),gold=PigeonWorld.Hex("FFBD61"),red=PigeonWorld.Hex("FF8068");
         Font sans,mono,title,korean;GUIStyle label,button;
         bool fullFeed;int fontLanguage=-1,guidePage;string pending;
+        Font bodyFont,displayFont,codeFont;
+        static Font InstalledFont(string[] installed,int size,params string[] choices)
+        {
+            foreach(string name in choices)
+                if(Array.IndexOf(installed,name)>=0)
+                    return Font.CreateDynamicFontFromOSFont(name,size);
+            return null;
+        }
+
+        internal static Font TextFont(string[] installed,int size,bool koreanText)
+        {
+            return koreanText
+                ? Resources.Load<Font>("AgencyHangul")
+                : InstalledFont(installed,size,"Inter","Arial","Liberation Sans","DejaVu Sans");
+        }
         void Init()
         {
-            int lang=PigeonOptions.Current.language;
-            if(korean==null)korean=Font.CreateDynamicFontFromOSFont(new[]{"Malgun Gothic","Arial"},18);
             if(label==null)
             {
-                label=new GUIStyle(GUI.skin.label){wordWrap=true,richText=false,padding=new RectOffset(0,0,0,0)};
-                button=new GUIStyle(GUI.skin.button){fontSize=16,alignment=TextAnchor.MiddleCenter,wordWrap=true,border=new RectOffset(),margin=new RectOffset(),padding=new RectOffset(9,9,3,3)};
-                button.normal.background=Texture2D.whiteTexture;button.hover.background=Texture2D.whiteTexture;button.active.background=Texture2D.whiteTexture;
+                string[] installed=Font.GetOSInstalledFontNames();
+                korean=TextFont(installed,18,true);
+                bodyFont=TextFont(installed,18,false);
+                codeFont=InstalledFont(installed,18,"Consolas","Menlo","Liberation Mono","DejaVu Sans Mono");
+                displayFont=InstalledFont(installed,48,"Bahnschrift","Montserrat","Arial","Liberation Sans","DejaVu Sans");
+                label=new GUIStyle{wordWrap=true,clipping=TextClipping.Clip};
+                button=new GUIStyle{alignment=TextAnchor.MiddleCenter,wordWrap=true,clipping=TextClipping.Clip,padding=new RectOffset(9,9,3,3)};
             }
+            int lang=PigeonOptions.Current.language;
             if(fontLanguage==lang)return;
-            ReleaseFonts();
-            sans=Font.CreateDynamicFontFromOSFont(lang==2?new[]{"Malgun Gothic","Arial"}:new[]{"Inter","Arial"},18);
-            mono=Font.CreateDynamicFontFromOSFont(lang==2?new[]{"Malgun Gothic","Arial"}:new[]{"Consolas","Arial"},18);
-            title=Font.CreateDynamicFontFromOSFont(lang==2?new[]{"Malgun Gothic","Arial"}:new[]{"Bahnschrift","Arial"},48);
-            button.font=sans;fontLanguage=lang;
+            sans=lang==2?korean:bodyFont;
+            mono=lang==2?korean:codeFont;
+            title=lang==2?korean:displayFont;
+            button.font=sans;
+            fontLanguage=lang;
         }
-        void ReleaseFonts(){if(sans!=null)Destroy(sans);if(mono!=null)Destroy(mono);if(title!=null)Destroy(title);}
-        void OnDestroy(){ReleaseFonts();if(korean!=null)Destroy(korean);if(disc!=null)Destroy(disc);}
+        void OnDestroy()
+        {
+            if(bodyFont!=null)Destroy(bodyFont);
+            if(displayFont!=null)Destroy(displayFont);
+            if(codeFont!=null)Destroy(codeFont);
+            if(disc!=null)Destroy(disc);
+        }
+
         void Box(Rect r,Color c){var p=GUI.color;GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=p;}
         void Border(Rect r,Color c){Box(new Rect(r.x,r.y,r.width,1),c);Box(new Rect(r.x,r.yMax-1,r.width,1),c);Box(new Rect(r.x,r.y,1,r.height),c);Box(new Rect(r.xMax-1,r.y,1,r.height),c);}
-        void Text(float x,float y,float w,float h,string s,int size=17,Color? c=null,bool bold=false,Font f=null)
+        void Text(float x,float y,float w,float h,string s,int size=17,Color? c=null,bool bold=false,Font f=null,TextAnchor align=TextAnchor.UpperLeft)
         {
-            label.fontSize=size;label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;label.normal.textColor=c??ink;label.font=f??sans;label.alignment=TextAnchor.UpperLeft;
+            if(Event.current.type!=EventType.Repaint)return;
+            int minimum=size>25?size*3/4:Mathf.Min(size,15);
+            size=Mathf.Max(15,size);
+            label.fontSize=size;label.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;label.normal.textColor=c??ink;label.font=f??sans;label.alignment=align;
+            var content=new GUIContent(s);
+            while(label.fontSize>minimum&&label.CalcHeight(content,w)>h)label.fontSize--;
 #if UNITY_EDITOR
-            interfaceMeasurements.Add(new InterfaceMeasurement{text=s,rect=new Rect(x,y,w,h),requiredHeight=label.CalcHeight(new GUIContent(s),w),size=size,button=false,enabled=GUI.enabled});
+            interfaceMeasurements.Add(new InterfaceMeasurement{text=s,rect=new Rect(x,y,w,h),requiredHeight=label.CalcHeight(content,w),size=label.fontSize,button=false,enabled=GUI.enabled});
 #endif
-            GUI.Label(new Rect(x,y,w,h),s,label);
+            label.Draw(new Rect(x,y,w,h),content,false,false,false,false);
         }
         void Small(float x,float y,float w,string s,Color? c=null){Text(x,y,w,24,s,13,c??muted,false,mono);}
-        bool Btn(Rect r,string s,bool active=false,bool enabled=true,string help=null,string disabledReason=null)
+        bool Btn(Rect r,string s,bool active=false,bool enabled=true,string help=null,string disabledReason=null,bool selection=false)
         {
-            button.wordWrap=true;button.fontSize=16;
+            button.wordWrap=true;
+            button.fontSize=r.height>=60?23:r.height>=42?19:16;
+            button.fontStyle=active?FontStyle.Bold:FontStyle.Normal;
             while(button.fontSize>14&&button.CalcHeight(new GUIContent(s),r.width)>r.height)button.fontSize--;
             bool old=GUI.enabled;GUI.enabled=old&&enabled;
             string description=help??HelpFor(s);
             if(!enabled&&!string.IsNullOrEmpty(disabledReason)&&!description.Contains(disabledReason))description+=(description.Length>0?"\n\n":"")+disabledReason;
             if(old)RegisterHover(r,description);
             bool highlighted=active&&GUI.enabled;
-            var p=GUI.backgroundColor;GUI.backgroundColor=highlighted?mint:line;
-            button.normal.textColor=highlighted?bg:ink;button.hover.textColor=highlighted?bg:gold;button.active.textColor=highlighted?bg:ink;
+            bool hover=GUI.enabled&&r.Contains(Event.current.mousePosition);
+            Color fill=highlighted?(!selection&&r.height>=48?orange:mint):GUI.enabled?surface:bg;
+            Box(r,hover?paper:fill);
+            if(!highlighted&&!hover)Border(r,GUI.enabled?line:surface);
+            if(hover)Box(new Rect(r.x,r.y,5,r.height),orange);
+            button.normal.textColor=hover||highlighted?bg:GUI.enabled?ink:muted;
 #if UNITY_EDITOR
             interfaceMeasurements.Add(new InterfaceMeasurement{text=s,rect=r,requiredHeight=button.CalcHeight(new GUIContent(s),r.width),size=button.fontSize,button=true,enabled=old&&enabled,help=description});
 #endif
-            bool hit=GUI.Button(r,new GUIContent(s,description),button);if(hit)PigeonSound.Click();
-            GUI.backgroundColor=p;GUI.enabled=old;return hit;
+            bool hit=GUI.Button(r,GUIContent.none,GUIStyle.none);
+            GUI.enabled=old;
+            if(Event.current.type==EventType.Repaint)
+                button.Draw(r,new GUIContent(s),false,false,false,false);
+            if(hit)PigeonSound.Click();
+            return hit;
         }
         void Bar(Rect r,float v,Color c){Box(r,line);Box(new Rect(r.x,r.y,r.width*Mathf.Clamp01(v),r.height),c);}
-        void BirdMark(float x,float y,float s,Color c)
-        {
-            Box(new Rect(x+s*.24f,y+s*.4f,s*.57f,s*.3f),c);Box(new Rect(x+s*.57f,y+s*.16f,s*.24f,s*.33f),c);
-            Box(new Rect(x+s*.8f,y+s*.27f,s*.2f,s*.08f),c);Box(new Rect(x+s*.18f,y+s*.47f,s*.12f,s*.11f),c);
-            Box(new Rect(x+s*.42f,y+s*.7f,s*.055f,s*.15f),c);Box(new Rect(x+s*.65f,y+s*.7f,s*.055f,s*.15f),c);
-            Box(new Rect(x+s*.72f,y+s*.23f,s*.035f,s*.04f),bg);
-        }
         Color ActionColor(BirdState b)
         {
             if(b.activity==BirdActivity.Captured||b.activity==BirdActivity.Defected)return red;
@@ -74,13 +106,17 @@ namespace BigPigeon
         {
             if(G==null||G.birds.Count==0)return;Init();BeginInterfaceLayer();
             Box(new Rect(0,0,Screen.width,Screen.height),bg);
-            float s=Mathf.Min(Screen.width/1600f,Screen.height/1000f);
-            GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1600*s)/2,(Screen.height-1000*s)/2,0),Quaternion.identity,new Vector3(s,s,1));
-            Box(new Rect(0,0,1600,1000),bg);
+            FitTerminal();
+            if(G.mainMenu||G.briefing)
+            {
+                fullFeed=false;
+                advanced=false;
+                if(!G.opsOpen)operationTab=0;
+            }
             bool top=G.optionsOpen||G.help||G.opsOpen||!string.IsNullOrEmpty(pending);
             GUI.enabled=!(G.InputBlocked||G.opsOpen||!string.IsNullOrEmpty(pending));
             if(G.mainMenu){GUI.enabled=!top;MainMenu();}
-            else Board();
+            else if(!G.briefing&&!G.report&&!G.upgrades)Board();
             GUI.enabled=!top&&!G.upgrades;
             if(!G.mainMenu)
             {
@@ -105,29 +141,6 @@ namespace BigPigeon
             GUI.matrix=Matrix4x4.identity;
         }
         void NewGame(){guidePage=0;if(G.HasSave)pending="new";else G.NewCampaign();}
-        void MainMenu()
-        {
-            if(G.birds[Mathf.Min(1,G.birds.Count-1)].feed!=null){var p=GUI.color;GUI.color=new Color(.55f,.64f,.58f,1);GUI.DrawTexture(new Rect(0,0,1600,1000),G.birds[Mathf.Min(1,G.birds.Count-1)].feed,ScaleMode.ScaleAndCrop,false);GUI.color=p;}
-            Box(new Rect(0,0,1600,1000),new Color(.025f,.07f,.07f,.74f));Box(new Rect(0,0,810,1000),new Color(.035f,.08f,.08f,.91f));
-            Small(94,69,650,L.T("agency"),mint);BirdMark(668,80,80,mint);
-            Text(88,137,670,110,"BIG PIGEON",81,ink,true,title);Text(95,245,650,70,"IS WATCHING",48,mint,true,title);
-            Text(96,338,610,100,L.T("main.subtitle"),24,ink);
-            if(Btn(new Rect(96,466,612,60),L.T("new"),true))NewGame();
-            var save=G.ReadSave();
-            if(Btn(new Rect(96,540,612,60),L.T("continue"),false,save!=null,null,L.T("noSave")))G.ContinueCampaign();
-            Small(98,610,610,save==null?L.T("noSave"):L.F("saved",save.day,save.funds));
-            if(Btn(new Rect(96,660,295,52),L.T("options")))G.OpenOptions();
-            if(Btn(new Rect(411,660,297,52),L.T("guide"))){guidePage=0;G.help=true;}
-            if(Btn(new Rect(96,729,612,47),L.T("quit")))G.Quit();
-            Small(96,827,600,L.T("language"),mint);
-            Languages(new Rect(96,861,612,42));
-            Box(new Rect(885,302,635,443),new Color(.04f,.095f,.095f,.94f));Border(new Rect(885,302,635,443),line);
-            BirdMark(1324,126,142,mint);
-            Small(920,337,555,L.T("rule.title"),gold);
-            Text(920,389,555,266,L.T("rule.body"),24,ink);
-            Small(920,687,555,L.T("menu.tag"),mint);
-            Small(96,954,1350,"BIG PIGEON IS WATCHING  /  0.9");
-        }
         void Languages(Rect r)
         {
             string[] names={"Français","English","한국어"};float w=(r.width-20)/3;
@@ -138,76 +151,36 @@ namespace BigPigeon
             }
             button.font=sans;
         }
-        void Stat(float x,string key,string value,Color c){Small(x,29,230,L.T(key));Text(x,53,235,50,value,30,c,true,title);}
-        void Board()
+        void Feed(Rect view)
         {
-            BirdMark(30,25,58,mint);Text(108,18,620,60,"BIG PIGEON",44,ink,true,title);Small(110,83,660,L.T("agency"),mint);
-            Stat(814,"funds",G.funds+" cr",G.funds<0?red:gold);Stat(1068,"c.food",G.stock.ToString(),mint);
-            int online=0;foreach(var b in G.birds)if(b.caught<=0)online++;Stat(1334,"agents",online+" / "+G.birds.Count,mint);
-            Box(new Rect(32,113,1536,1),line);Small(32,134,405,L.T("park"));
-            Text(470,128,170,35,L.F("day",G.day),24,ink,true,title);
-            Small(614,135,204,G.TimeLabel+" / "+L.T(G.briefing?"brief":G.report?"debrief":G.paused?"paused":"operations"),mint);
-            if(Btn(new Rect(834,126,128,36),L.T("c.dossier")))G.OpenOperations();
-            if(Btn(new Rect(974,126,118,36),L.T("ct.open"),false,true,L.T("ct.help.0")))OpenCityView(0);
-            if(Btn(new Rect(1104,126,118,36),L.T("options")))G.OpenOptions();
-            if(Btn(new Rect(1234,126,110,36),L.T("pause"),false,G.running))G.paused=true;
-            if(Btn(new Rect(1355,126,78,36),"×"+G.speed))G.speed=G.speed==1?2:G.speed==2?4:1;
-            if(Btn(new Rect(1445,126,123,36),PigeonOptions.Current.cameraMode==1?L.T("view1"):L.T("view3")))G.ToggleView();
-            if(fullFeed)
+            var b=G.birds[G.selected];
+            bool interference=G.Mission.kind==5&&G.threat>.8f&&Mathf.Sin(Time.unscaledTime*3+G.selected)>.5f;
+            if(b.caught>0||interference||b.feed==null)
             {
-                Feed(new Rect(32,190,1536,683),G.selected,true);ActionPanel(new Rect(32,885,1536,76));
+                Box(view,panel);
+                Text(view.x+32,view.center.y-80,view.width-64,58,L.T("offline"),30,red,true,title);
+                string cause=b.caught>900?L.T("action.defectHint"):b.caught>0?L.F("action.captured",b.caught):L.T("action.interference");
+                Text(view.x+32,view.center.y,view.width-64,90,cause,23,ink);
+                return;
             }
-            else
+            b.camera.aspect=view.width/view.height;
+            GUI.DrawTexture(view,b.feed,ScaleMode.StretchToFill,false);
+            if(PigeonOptions.Current.scanlines)
+                for(int y=0;y<view.height;y+=5)Box(new Rect(view.x,view.y+y,view.width,1),new Color(.05f,.12f,.11f,.055f));
+            if(!G.running)return;
+            if(G.extension.Enabled)ExpansionOverlay(view,b);
+            if(G.comic.Enabled)ComicOverlay(view,b,!G.InputBlocked);
+            if(!G.InputBlocked)
             {
-                Feed(new Rect(32,190,1016,470),G.selected,true);ActionPanel(new Rect(32,672,1016,86));
-                float w=(1016f-(G.birds.Count-1)*12)/G.birds.Count;
-                for(int i=0;i<G.birds.Count;i++)Feed(new Rect(32+i*(w+12),770,w,135),i,false);
-                MissionPanel();AgentPanel();Interventions();
+                Targets(view,b);
+                OperationMarkers(view,b);
+                ConstructionMarkers(view,b);
             }
-            Box(new Rect(32,975,1536,1),line);Text(32,979,1536,21,L.T("shortcuts"),12,muted,false,mono);
-        }
-        void Feed(Rect r,int index,bool main)
-        {
-            var b=G.birds[index];Color ac=ActionColor(b);Box(r,panel);Border(r,G.selected==index?mint:line);
-            Rect view=new Rect(r.x+2,r.y+32,r.width-4,r.height-34);
-            bool interference=G.Mission.kind==5&&G.threat>.8f&&Mathf.Sin(Time.unscaledTime*3+index)>.5f;
-            bool lost=b.caught>0||interference;
-            Text(r.x+12,r.y+8,r.width-(main?280:20),24,"CAM "+(index+1).ToString("00")+" / "+b.name,main?13:G.birds.Count>3?10:12,ink,false,mono);
-            if(main)Small(r.xMax-258,r.y+8,245,L.T(PigeonOptions.Current.cameraMode==1?"view1":"view3")+" / "+L.T(lost?"offline":"online"),mint);
-            if(!lost&&b.feed!=null)GUI.DrawTexture(view,b.feed,ScaleMode.StretchToFill,false);
-            else
+            if(PigeonOptions.Current.markers&&!G.Guiding)Destination(view,b);
+            if(b.resultTime>0&&!string.IsNullOrEmpty(b.resultKey)&&!G.Guiding)
             {
-                Box(view,PigeonWorld.Hex("213B3B"));for(int n=0;n<10;n++)Box(new Rect(view.x,view.y+n*view.height/10,view.width,2),line);
-                if(main)
-                {
-                    Text(view.x+30,view.y+78,view.width-60,45,L.T("offline"),30,red,true,title);
-                    string cause=b.caught>900?L.T("action.defectHint"):b.caught>0?L.F("action.captured",b.caught):L.T("action.interference");
-                    Text(view.x+30,view.y+139,view.width-60,85,cause,23,ink);
-                }
-            }
-            if(main)
-            {
-                if(PigeonOptions.Current.scanlines)for(int y=0;y<view.height;y+=5)Box(new Rect(view.x,view.y+y,view.width,1),new Color(.05f,.12f,.11f,.09f));
-                if(!lost&&G.running&&G.extension!=null&&G.extension.Enabled)ExpansionOverlay(view,b);
-                if(!lost&&G.running&&G.comic!=null&&G.comic.Enabled)ComicOverlay(view,b,!G.InputBlocked);
-                if(!lost&&G.running&&!G.InputBlocked){Targets(view,b);OperationMarkers(view,b);ConstructionMarkers(view,b);}
-                if(!lost&&PigeonOptions.Current.markers&&G.running)Destination(view,b);
-                if(b.resultTime>0&&!string.IsNullOrEmpty(b.resultKey))
-                {
-                    Box(new Rect(view.x+15,view.yMax-83,Mathf.Min(670,view.width-30),36),bg);
-                    Text(view.x+27,view.yMax-76,640,30,L.F(b.resultKey,b.resultAmount),20,gold,true);
-                }
-                Box(new Rect(view.x,view.yMax-36,view.width,36),new Color(.025f,.07f,.07f,.9f));
-                Small(view.x+16,view.yMax-25,view.width-330,L.Sector(b.sector),ink);
-                if(Btn(new Rect(view.xMax-291,view.yMax-31,155,26),L.T("view.short")))G.ToggleView();
-                if(Btn(new Rect(view.xMax-126,view.yMax-31,113,26),L.T(fullFeed?"reduce":"enlarge")))fullFeed=!fullFeed;
-            }
-            else
-            {
-                Box(new Rect(view.x,view.yMax-56,view.width,56),new Color(.025f,.07f,.07f,.94f));
-                Text(view.x+9,view.yMax-52,view.width-18,32,L.T(b.status),12,ac,true);
-                Text(view.x+9,view.yMax-18,view.width-18,18,b.fries+" "+L.T("fries")+" / "+Mathf.RoundToInt(b.energy*100)+"%",11,mint);
-                if(GUI.Button(view,GUIContent.none,GUIStyle.none)){G.Select(index);PigeonSound.Click();}
+                Box(new Rect(view.x+15,view.yMax-56,670,41),bg);
+                Text(view.x+27,view.yMax-49,640,30,L.F(b.resultKey,b.resultAmount),20,gold,true);
             }
         }
         void Destination(Rect view,BirdState b)
@@ -242,10 +215,12 @@ namespace BigPigeon
             {
                 for(int i=0;i<G.humans.Length;i++)
                 {
+                    if(G.Guiding&&i!=G.campaign.Npc)continue;
                     Transform h=G.humans[i];Rect hit;
                     if(Vector3.Distance(b.body.position,h.position)>24+G.lens*6||!SubjectBounds(b.camera,h,2.31f,view,out hit))continue;
                     bool hover=hit.Contains(Event.current.mousePosition);
-                    if(hover||PigeonOptions.Current.markers)
+                    if(G.Guiding)Registration(hit,orange,14);
+                    else if(hover||PigeonOptions.Current.markers)
                     {
                         Border(hit,hover?gold:mint);
                         Text(Mathf.Clamp(hit.center.x-78,view.x+5,view.xMax-190),Mathf.Min(hit.yMax+3,view.yMax-60),185,34,hover?L.T("inspect"):L.F("target",i+1),12,hover?gold:ink);
@@ -263,40 +238,6 @@ namespace BigPigeon
                 }
             }
         }
-        void ActionPanel(Rect r)
-        {
-            var b=G.birds[G.selected];Color c=ActionColor(b);Box(r,panel);Box(new Rect(r.x,r.y,4,r.height),c);
-            Glyph(new Rect(r.x+18,r.y+15,32,32),b.action==0?2:b.action==1?6:b.action==2?1:b.action==4?3:b.action==5?12:b.action==6?4:0,c);
-            Text(r.x+64,r.y+10,r.width*.43f-64,32,L.T(b.status),21,c,true,title);
-            string detail=b.status=="t.action.done"?L.T("t.doneHint"):G.extension.Controls(b)?G.extension.WorkProgress>0?L.F("action.progress",Mathf.RoundToInt(G.extension.WorkProgress*100)):L.F("action.distance",Vector3.Distance(b.body.position,b.destination)):b.caught>900?L.T("ct.held"):b.caught>0?L.F("action.captured",b.caught):b.activity==BirdActivity.Building?L.F("t.buildProgress",G.tech.Job(b)==null?0:Mathf.RoundToInt(G.tech.Job(b).work/12*100)):b.activity==BirdActivity.Watching||b.activity==BirdActivity.Collecting?L.F("action.progress",Mathf.RoundToInt(b.ActionProgress*100)):L.F("action.distance",Vector3.Distance(b.body.position,b.destination));
-            Text(r.x+64,r.y+47,r.width*.43f-64,28,detail,14,ink);
-            if(!G.extension.Controls(b)&&(b.activity==BirdActivity.Watching||b.activity==BirdActivity.Collecting))Bar(new Rect(r.x+64,r.yMax-7,r.width*.4f-64,3),b.ActionProgress,c);
-            if(G.extension.Controls(b)&&G.extension.WorkProgress>0)Bar(new Rect(r.x+64,r.yMax-7,r.width*.4f-64,3),G.extension.WorkProgress,gold);
-            float x=r.x+r.width*.51f,w=r.width*.2f;
-            Glyph(new Rect(x,r.y+23,26,26),4,mint);Text(x+37,r.y+17,w-37,29,Mathf.RoundToInt(b.energy*100)+"%",19,mint,true);
-            Bar(new Rect(x+37,r.y+56,w-50,4),b.energy,mint);
-            Glyph(new Rect(x+w+12,r.y+23,26,26),5,b.exposure>.65f?red:gold);Text(x+w+49,r.y+17,w-37,29,Mathf.RoundToInt(b.exposure*100)+"%",19,gold,true);
-            Bar(new Rect(x+w+49,r.y+56,w-50,4),b.exposure,gold);
-            RegisterHover(new Rect(x,r.y,w,r.height),L.F("energy",Mathf.RoundToInt(b.energy*100)));
-            RegisterHover(new Rect(x+w+12,r.y,w,r.height),L.F("c.exposure",Mathf.RoundToInt(b.exposure*100)));
-            if(PigeonOptions.Current.detailedActions)RegisterHover(new Rect(r.x,r.y,r.width*.48f,r.height),G.Hint);
-            LoadoutButton(new Rect(r.xMax-63,r.y+18,46,43));
-        }
-        void MissionPanel()
-        {
-            var r=new Rect(32,917,1016,48);Box(r,panel);Box(new Rect(r.x,r.y,4,r.height),G.Success?mint:gold);
-            Text(48,923,590,37,G.Mission.goal,13,ink,true);
-            Small(650,931,103,L.F("c.stage",Mathf.Min(G.progress+1,G.Mission.required),G.Mission.required),G.Success?mint:gold);
-            Bar(new Rect(48,963,689,2),G.progress/(float)G.Mission.required,G.Success?mint:gold);
-            if(Btn(new Rect(774,923,260,36),L.T("finish"),G.Success,G.running)){if(G.Success)G.EndDay();else{G.paused=true;pending="end";}}
-        }
-        void AgentPanel()
-        {
-            float x=1072;Box(new Rect(x,190,496,572),panel);Border(new Rect(x,190,496,572),line);
-            var b=G.birds[G.selected];Text(x+22,210,377,43,b.name,28,ink,true,title);LoadoutButton(new Rect(x+417,210,56,43));
-            BehaviorControls(x+22,260,452);
-            DrawMap(new Rect(x+22,568,452,176),true,false);
-        }
         void AgentSlider(float x,float y,string key,ref float v,Color c,int id)
         {
             Text(x,y,357,25,L.T("ct.bar."+key),15,c);Text(x+395,y-2,65,28,Mathf.RoundToInt(v*100)+"%",19,c,true,mono);
@@ -313,55 +254,31 @@ namespace BigPigeon
             if(GUIUtility.hotControl==control&&e.type==EventType.MouseUp){GUIUtility.hotControl=0;e.Use();}
             float t=Mathf.InverseLerp(min,max,v);Bar(new Rect(track.x,track.y+8,track.width,3),t,c);Box(new Rect(track.x+track.width*t-5,track.y+2,10,15),c);
         }
-        void Interventions()
-        {
-            float x=1072;var b=G.birds[G.selected];Box(new Rect(x,774,496,191),panel);Border(new Rect(x,774,496,191),line);
-            Small(x+20,788,360,L.T("threat"),G.threat>.6f?red:gold);Small(x+420,788,70,Mathf.RoundToInt(G.threat*100)+"%",gold);
-            Bar(new Rect(x+20,815,456,5),G.threat,G.threat>.6f?red:gold);
-            for(int i=0;i<PigeonSynergies.ComboCount;i++)
-            {
-                float cx=x+24+i*65;bool on=G.synergies.active[b.sector,i];
-                Rect r=new Rect(cx,835,46,36);Glyph(new Rect(cx+5,838,34,29),i==0||i==4?5:i==1?2:i==2?7:i==3?1:i==5?6:8,on?mint:muted);
-                if(on)Bar(new Rect(cx,875,46,3),1,mint);
-                if(Hotspot(r,L.T("s.name."+i),InteractionHelp(i))){operationTab=1;interactionSelected=i;G.OpenOperations();}
-            }
-            ActionButton(new Rect(x+20,901,219,43),"recall",InterfaceAction.Recall,()=>G.Recall());
-            if(Btn(new Rect(x+252,901,224,43),L.T("b.synergiesTab"),false,true,L.T("b.synergiesHelp"))){operationTab=1;G.OpenOperations();}
-        }
         string InteractionHelp(int i)
         {
             string result=L.T("s.name."+i)+"\n"+L.T("s.recipe."+i)+"\n"+L.T("s.effect."+i);
             if(!G.city.ComboUnlocked(i))result+="\n"+L.F("ct.requires",L.T("ct.name."+G.city.ComboBuilding(i)),1);
             return result;
         }
-        void Shade(){BeginInterfaceLayer();Box(new Rect(0,0,1600,1000),new Color(.025f,.055f,.055f,.94f));}
-        void Briefing()
-        {
-            Shade();Box(new Rect(245,116,1110,770),panel);Border(new Rect(245,116,1110,770),line);Box(new Rect(245,116,5,770),gold);
-            Small(290,150,900,L.F("brief.title",G.day)+" / "+G.Mission.eventName,gold);
-            Text(290,198,1015,112,G.Mission.title,38,ink,true,title);
-            Text(290,322,1015,126,G.Mission.body,23,ink);
-            Box(new Rect(290,465,1020,126),bg);Small(312,480,975,L.T("yourMove"),mint);Text(312,511,975,70,G.Hint,21,ink);
-            Text(290,617,1020,55,G.tech.NewlyAvailable>=0?L.T("t.unlock."+G.tech.NewlyAvailable):L.T("brief.steps"),18,mint);
-            Text(290,683,1020,73,L.T("rule.body"),16,muted);
-            if(Btn(new Rect(290,793,368,50),L.T("start"),true))G.Launch();
-            if(Btn(new Rect(673,793,200,50),L.T("equipment")))OpenCityView(0);
-            if(Btn(new Rect(888,793,200,50),L.T("c.dossier")))G.OpenOperations();
-            if(Btn(new Rect(1103,793,207,50),L.T("options")))G.OpenOptions();
-        }
+        void Shade(){BeginInterfaceLayer();Box(new Rect(-margin,0,1600+2*margin,1000),new Color(.01f,.035f,.05f,.88f));}
         void PauseMenu()
         {
-            Shade();Box(new Rect(425,169,750,661),panel);Border(new Rect(425,169,750,661),line);
+            Cabinet(new Rect(425,169,750,661));
             Small(470,208,660,L.F("day",G.day)+" / "+G.TimeLabel,mint);Text(470,253,660,60,L.T("paused"),39,ink,true,title);
             if(Btn(new Rect(470,351,660,55),L.T("resume"),true))G.paused=false;
             if(Btn(new Rect(470,422,322,52),L.T("options")))G.OpenOptions();
             if(Btn(new Rect(808,422,322,52),L.T("guide"))){guidePage=0;G.help=true;}
-            Text(470,517,660,113,L.T("menu.body"),22,muted);
+            if(Btn(new Rect(470,494,660,52),L.T("finish")))
+            {
+                if(G.Success)G.EndDay();
+                else pending="end";
+            }
+            Text(470,572,660,90,L.T("menu.body"),19,muted);
             if(Btn(new Rect(470,676,660,54),L.T("menu")))pending="menu";
         }
         void Report()
         {
-            Shade();Box(new Rect(180,75,1240,850),panel);Border(new Rect(180,75,1240,850),line);
+            Cabinet(new Rect(180,75,1240,850));
             Small(224,108,1100,L.F("report.title",G.day),mint);
             Color c=G.Defeat?red:G.Success?mint:gold;
             Text(224,153,1140,80,L.T(G.finished?(G.Defeat?"campaign.lost":"campaign.won"):(G.Success?"day.won":"day.lost")),34,c,true,title);
@@ -386,19 +303,21 @@ namespace BigPigeon
         }
         void Guide()
         {
-            Shade();Box(new Rect(230,125,1140,750),panel);Border(new Rect(230,125,1140,750),line);
-            Small(278,163,1040,L.T("guide.title")+" / "+(guidePage+1)+" / 6",mint);
-            Text(278,224,1037,100,L.T("guide"+guidePage+".title"),38,ink,true,title);
-            for(int i=0;i<6;i++){Box(new Rect(278+i*176,345,160,5),i<=guidePage?mint:line);}
-            Text(278,391,1037,236,L.T("guide"+guidePage+".body"),23,ink);
-            Text(278,659,1037,56,L.T("shortcuts"),17,muted);
-            if(Btn(new Rect(278,767,245,52),L.T("back"),false,guidePage>0,L.T("help.back"),L.T("ui.firstPage")))guidePage--;
-            if(Btn(new Rect(540,767,245,52),L.T("close")))G.help=false;
-            if(Btn(new Rect(802,767,513,52),L.T(guidePage<5?"next":"gotIt"),true)){if(guidePage<5)guidePage++;else{G.help=false;guidePage=0;}}
+            Cabinet(new Rect(182,139,1236,722));
+            Text(234,191,920,64,L.T("guide.title"),35,paper,true,title);
+            if(Btn(new Rect(1160,190,200,52),L.T("close"),true))G.help=false;
+            for(int i=0;i<6;i++)
+            {
+                string key="guide"+i;
+                if(Btn(new Rect(234,291+i*82,350,67),L.T(key+".title"),guidePage==i,true,L.T(key+".title")))guidePage=i;
+            }
+            Text(638,300,706,88,L.T("guide"+guidePage+".title"),32,orange,true,title);
+            Text(638,408,706,285,L.T("guide"+guidePage+".body"),23,ink);
+            Text(638,723,706,94,L.T("shortcuts"),17,muted);
         }
         void Options()
         {
-            Shade();Box(new Rect(135,50,1330,900),panel);Border(new Rect(135,50,1330,900),line);
+            Cabinet(new Rect(135,50,1330,900));
             Text(178,82,1100,55,L.T("options.title"),38,ink,true,title);var o=PigeonOptions.Current;
             Small(180,163,585,L.T("language"),mint);Languages(new Rect(180,196,585,43));
             Small(820,163,590,L.T("camera"),mint);
@@ -439,7 +358,7 @@ namespace BigPigeon
         }
         void Confirmation()
         {
-            Shade();Box(new Rect(340,230,920,540),panel);Border(new Rect(340,230,920,540),line);
+            Cabinet(new Rect(340,230,920,540));
             string titleKey=pending=="new"?"replace":pending=="end"?"early.title":"menu";
             Text(386,280,828,100,L.T(titleKey),35,gold,true,title);
             string body=pending=="new"?L.T("replace.body"):pending=="end"?L.F("early.body",G.progress,G.Mission.required):L.T("menu.body");

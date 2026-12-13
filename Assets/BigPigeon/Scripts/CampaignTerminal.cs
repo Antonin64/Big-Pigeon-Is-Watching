@@ -7,7 +7,7 @@ namespace BigPigeon
         void Operations()
         {
             if(G.campaign==null)return;var c=G.campaign;var s=c.Current;
-            Shade();Box(new Rect(150,65,1300,885),panel);Border(new Rect(150,65,1300,885),line);
+            Cabinet(new Rect(150,65,1300,885));
             Text(192,96,890,56,L.T("c.dossier")+" / "+G.Mission.title,27,ink,true,title);
             if(Btn(new Rect(1105,99,128,43),L.T(G.paused?"resume":"pause"),G.paused,G.running,L.T("help.pause"),L.T("ui.startFirst")))G.paused=!G.paused;
             if(Btn(new Rect(1245,99,163,43),L.T(G.briefing?"ui.closeDossier":"ui.seeCameras"),false,true,L.T("help.close")))G.opsOpen=false;

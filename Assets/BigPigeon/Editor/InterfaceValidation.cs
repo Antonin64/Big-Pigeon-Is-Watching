@@ -42,6 +42,7 @@ namespace BigPigeon
             {
                 foreach(string mode in new[]{"menu","options","briefing","workshop","pause","report","bankrupt","victory","full","hud","confirm-new","confirm-end","confirm-menu"})
                     queue.Enqueue(new ScreenCase{language=lang,mode=mode});
+                for(int step=1;step<=6;step++)queue.Enqueue(new ScreenCase{language=lang,mode="coach",stage=step});
                 for(int building=0;building<12;building++)for(int state=0;state<2;state++)queue.Enqueue(new ScreenCase{language=lang,mode="city",stage=building,tab=state});
                 for(int gear=1;gear<=6;gear++)for(int state=0;state<2;state++)queue.Enqueue(new ScreenCase{language=lang,mode="gear",stage=gear,tab=state});
                 queue.Enqueue(new ScreenCase{language=lang,mode="deployment"});
@@ -90,12 +91,12 @@ namespace BigPigeon
             typeof(PigeonGame).GetMethod("ResetDay",flags).Invoke(g,null);
             g.mainMenu=false;g.briefing=false;g.running=true;g.paused=false;g.report=false;g.finished=false;
             g.optionsOpen=false;g.help=false;g.upgrades=false;g.opsOpen=false;
-            g.campaign.index=current.mode=="technologies"||current.mode=="field"||current.mode=="finalReport"?0:current.stage;Field("behaviorTab",current.mode=="talents"?1:0);
+            g.campaign.index=current.mode=="coach"?0:current.mode=="technologies"||current.mode=="field"||current.mode=="finalReport"?0:current.stage;Field("behaviorTab",current.mode=="talents"?1:0);
             var completion=(bool[])typeof(CampaignDirector).GetField("done",flags).GetValue(g.campaign);
             if((current.mode=="hud"||current.mode=="operation")&&!g.campaign.Parallel)for(int i=0;i<Mathf.Min(current.stage,completion.Length);i++)completion[i]=true;
             if(current.stage>0&&g.campaign.tasks[0].kind==TaskKind.Choice)completion[0]=true;
             g.progress=g.campaign.CompletedCount;g.selected=0;g.funds=5;g.story.intel=0;g.stock=0;
-            Field("pending",null);Field("fullFeed",false);
+            Field("pending",null);Field("fullFeed",false);Field("advanced",current.mode=="talents");
             switch(current.mode)
             {
                 case "comic-clue":g.comic.SelectSuspect(0);g.opsOpen=false;break;
@@ -103,6 +104,11 @@ namespace BigPigeon
                     foreach(var b in g.birds){b.action=0;b.risk=.25f;b.sector=0;b.body.position=g.SectorPoint(0);}g.comic.Tick(4.1f);
                     for(int i=0;i<7;i++)if(g.comic.Clue(i)==L.T("j.clue.duck")){g.comic.SelectSuspect(i);g.comic.Accuse();break;}break;
                 case "comic-failure":g.comic.Tick(101);g.running=false;g.report=true;break;
+                case "coach":
+                    g.lesson=(Lesson)current.stage;
+                    if(g.lesson>=Lesson.Target){completion[0]=true;g.campaign.index=1;}
+                    if(g.lesson==Lesson.Finish)completion[1]=true;
+                    break;
                 case "talents":break;
                 case "technologies":g.OpenCity();Field("cityMode",3);Field("technologySelected",current.stage);break;
                 case "field":g.birds[0].buildPlan=current.stage;g.OpenCity();Field("cityMode",4);break;
@@ -144,7 +150,7 @@ namespace BigPigeon
             foreach(var m in rows)
             {
                 if(m.requiredHeight>m.rect.height+1)Issue(Context(),"clipped "+m.requiredHeight.ToString("F1")+">"+m.rect.height+" : "+m.text);
-                if(m.rect.x<0||m.rect.y<0||m.rect.xMax>1600.5f||m.rect.yMax>1000.5f)Issue(Context(),"outside canvas: "+m.text);
+                if(m.rect.x<ui.CanvasBounds.xMin-.5f||m.rect.y<0||m.rect.xMax>ui.CanvasBounds.xMax+.5f||m.rect.yMax>ui.CanvasBounds.yMax+.5f)Issue(Context(),"outside canvas: "+m.text);
                 if(m.button&&m.size<14)Issue(Context(),"button smaller than 14: "+m.text);
                 if(Regex.IsMatch(m.text.Replace("[Espace]","").Replace("[Space]",""),@"\[[A-Za-z][A-Za-z0-9_.]{2,}\]"))Issue(Context(),"untranslated: "+m.text);
                 if(m.button&&Regex.IsMatch((m.help??"").Replace("[Espace]","").Replace("[Space]",""), @"\[[A-Za-z][A-Za-z0-9_.]{2,}\]"))Issue(Context(),"untranslated help: "+m.text+" / "+m.help);

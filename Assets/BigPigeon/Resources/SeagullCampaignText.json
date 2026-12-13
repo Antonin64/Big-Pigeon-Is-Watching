@@ -67,9 +67,9 @@
     {
       "key": "main.subtitle",
       "text": [
-        "Dirigez un réseau de pigeons. Réglez leurs priorités. Gardez le bunker en vie.",
-        "Manage a pigeon network. Set their priorities. Keep the bunker alive.",
-        "비둘기 감시망을 지휘하세요. 우선순위를 조절하고 벙커를 지키세요."
+        "Officiellement, ce sont des pigeons. Vous seul avez accès aux caméras.",
+        "Officially, they’re pigeons. Only you have access to the cameras.",
+        "공식적으로는 평범한 비둘기입니다. 카메라 영상은 당신만 볼 수 있습니다."
       ]
     },
     {
@@ -1259,9 +1259,9 @@
     {
       "key": "tutorial",
       "text": [
-        "Afficher le guide en nouvelle partie",
-        "Show guide when starting a new game",
-        "새 게임 시작 시 안내 표시"
+        "Tutoriel du premier jour",
+        "Day one tutorial",
+        "첫날 튜토리얼"
       ]
     },
     {
@@ -1291,65 +1291,65 @@
     {
       "key": "guide.title",
       "text": [
-        "LE MANUEL DU DIRECTEUR",
-        "DIRECTOR'S HANDBOOK",
-        "국장 안내서"
+        "Aide de terrain",
+        "Field guide",
+        "현장 안내서"
       ]
     },
     {
       "key": "guide0.title",
       "text": [
-        "Le comportement avant les ordres",
-        "Behavior before orders",
-        "명령보다 행동"
+        "Diriger un pigeon",
+        "Give orders",
+        "요원 지시"
       ]
     },
     {
       "key": "guide0.body",
       "text": [
-        "Choisissez un agent et un profil, puis cliquez sur son quartier dans la carte. Éclaireur observe, Collecteur récolte, Explorateur parcourt son secteur. Les curseurs règlent leurs priorités ; les explications apparaissent au survol. Les pigeons se déplacent seuls.",
-        "Choose an agent and profile, then click its district on the map. Scouts observe, Foragers harvest, Explorers roam their sector. Sliders set priorities; hover for explanations. Pigeons move on their own.",
-        "요원과 프로필을 고른 뒤 지도에서 구역을 클릭하세요. 정찰은 관찰, 수집은 먹이 모으기, 탐험은 구역 이동을 합니다. 슬라이더로 우선순위를 정하고 마우스를 올려 설명을 보세요."
+        "Choisissez un nom sous la caméra, puis un profil et un secteur à droite. Le pigeon se déplace seul.\n\nÉclaireur : observe les passants.\nCollecteur : rapporte des frites.\nExplorateur : parcourt le secteur.",
+        "Select a name below the camera. Choose a role and sector on the right. The pigeon moves on its own.\n\nScouts scan people.\nForagers collect fries.\nExplorers patrol their sector.",
+        "카메라 아래에서 이름을 선택한 뒤 오른쪽에서 역할과 구역을 정하세요. 비둘기가 스스로 이동합니다.\n\n정찰은 행인을 관찰합니다.\n먹이 수집은 감자튀김을 모읍니다.\n탐험은 구역을 돌아다닙니다."
       ]
     },
     {
       "key": "guide1.title",
       "text": [
-        "Voir ce que l'équipe produit",
-        "See what the team produces",
-        "팀이 만드는 결과 보기"
+        "Confirmer une cible",
+        "Confirm a target",
+        "대상 확인"
       ]
     },
     {
       "key": "guide2.title",
       "text": [
-        "Observer n'est pas confirmer",
-        "Watching is not confirming",
-        "관찰과 증거 확인"
+        "Suivre la mission",
+        "Track goals",
+        "목표 확인"
       ]
     },
     {
       "key": "guide2.body",
       "text": [
-        "Les analyses sont automatiques. Les photos demandent un clic sur la cible dans le grand flux. Choisissez l'objectif dans le dossier pour diriger l'observation ; « Cadrer l'indice » aide à trouver la cible. Une filature demande 8 s entre photos ; deux angles demandent deux agents différents.",
-        "Scans are automatic. Photos need a click on the target in the large feed. Select the goal in the operation panel to direct observation; Focus Clue helps locate the target. Tailing needs 8s between photos; two angles need two different agents.",
-        "분석은 자동입니다. 사진은 큰 영상에서 대상을 직접 클릭해야 합니다. 작전 패널에서 목표를 골라 관찰 방향을 정하세요. '단서 비추기'가 찾기를 돕습니다. 미행 사진은 8초 간격, 두 시점은 서로 다른 요원이 필요합니다."
+        "L’objectif en haut indique la prochaine action. Ouvrez le dossier avec O pour voir les conditions ou choisir un autre objectif actif.\n\nDès le jour 7, plusieurs objectifs peuvent avancer ensemble. Du jour 21 au jour 30, suivez les trois étapes dans l’ordre.",
+        "The top bar shows your current goal. Open Operation with O to check requirements or choose another active goal.\n\nFrom day 7, goals can progress together. Days 21–30 have three stages in order. Adjust your agents after each stage.",
+        "상단에서 현재 목표를 확인하세요. O로 작전을 열어 조건을 확인하거나 다른 활성 목표를 고르세요.\n\n7일차부터는 목표를 동시에 진행할 수 있습니다. 21~30일차에는 세 단계를 순서대로 진행하세요."
       ]
     },
     {
       "key": "guide3.title",
       "text": [
-        "Apprendre, puis résoudre",
-        "Learn, then solve",
-        "배운 뒤 해결하기"
+        "Protéger l’équipe",
+        "Protect the team",
+        "요원 보호"
       ]
     },
     {
       "key": "guide3.body",
       "text": [
-        "Les jours 1 à 6 enseignent les rôles et les associations. Du jour 7 au jour 20, plusieurs objectifs avancent en parallèle. Les jours 21 à 30 proposent chacun trois étapes successives : adaptez les profils et le secteur à chaque changement. Le dossier indique les rôles utiles et l'objectif courant.",
-        "Days 1–6 teach roles and combinations. From day 7 to day 20, several goals progress in parallel. Days 21–30 each have three successive stages: adapt profiles and districts when the stage changes. The dossier shows useful roles and the current goal.",
-        "1~6일 차에서 역할과 조합을 배웁니다. 7~20일 차는 여러 목표가 동시에 진행됩니다. 21~30일 차는 세 단계를 차례로 진행하므로 단계가 바뀔 때 역할과 구역을 조정하세요. 임무 서류에서 필요한 역할과 현재 목표를 확인할 수 있습니다."
+        "Surveillez l’énergie et l’exposition de l’agent à droite. À 100 % d’exposition, il est capturé temporairement. Rappelez-le avec R pour récupérer.\n\nLes réglages avancés permettent de réduire le risque ou de modifier les priorités et talents.",
+        "Check energy and exposure on the right. At 100% exposure, an agent is temporarily captured. Press R to recall a tired agent.\n\nOpen Fine-tune priorities to change risk, adjust individual behaviors or use unlocked talents.",
+        "오른쪽에서 에너지와 노출도를 확인하세요. 노출도 100%에서 요원이 일시적으로 잡힙니다. 지친 요원은 R로 불러 쉬게 하세요.\n\n우선순위 조정에서 위험 감수, 행동 비중과 해금된 특기를 조정하세요."
       ]
     },
     {
@@ -3315,33 +3315,33 @@
     {
       "key": "guide4.title",
       "text": [
-        "Le risque est une manière de faire",
-        "Risk changes how you work",
-        "위험 감수는 행동 방식"
+        "Coopérer et bâtir",
+        "Teamwork and city",
+        "협력과 도시"
       ]
     },
     {
       "key": "guide4.body",
       "text": [
-        "Le risque change la vitesse, la distance aux humains et l'exposition. Il ne transforme pas l'Éclaireur en Collecteur. À ≤35%, un éclaireur peut couvrir ses voisins ; à ≥65%, un explorateur attire l'attention. À 100% d'exposition, capture temporaire. Rappeler un agent le repose, mais interrompt son aide au groupe.",
-        "Risk changes speed, human distance and exposure. It does not turn a Scout into a Forager. At ≤35%, a scout can cover neighbors; at ≥65%, an explorer draws attention. At 100% exposure, capture is temporary. Recall restores energy but interrupts support.",
-        "위험 감수는 속도, 인간과의 거리, 노출을 바꿉니다. 정찰이 수집 요원으로 바뀌지는 않습니다. 정찰은 ≤35%에서 엄호하고 탐험은 ≥65%에서 시선을 끕니다. 노출 100%면 일시 체포됩니다. 복귀는 에너지를 회복하지만 지원은 중단됩니다."
+        "Ouvrez le dossier, puis Interactions pour voir les profils à réunir dans un secteur. Un éclaireur à 35 % de risque ou moins couvre ses voisins.\n\nOuvrez Ville pour construire, équiper les pigeons et consulter la carte. Le temps y est suspendu.",
+        "Open Operation, then Interactions to see which roles work together in one sector. A scout at 35% risk or less can cover nearby agents.\n\nOpen City to build, equip agents or view the map. The clock stops while you plan.",
+        "작전의 상호작용에서 같은 구역에 배치할 역할 조합을 확인하세요. 위험 감수 35% 이하인 정찰 요원은 동료를 보호합니다.\n\n도시를 열어 건설, 장비, 지도를 확인하세요. 계획 중에는 시간이 멈춥니다."
       ]
     },
     {
       "key": "guide5.title",
       "text": [
-        "Construire sa ville",
-        "Build your city",
-        "도시 건설"
+        "Terminer la journée",
+        "End the day",
+        "하루 마무리"
       ]
     },
     {
       "key": "guide5.body",
       "text": [
-        "La Ville remplace les anciennes améliorations. Cliquez sur un bâtiment pour voir ses effets et ses prérequis. Les constructions débloquent des agents, des interactions et des équipements. Chaque pigeon possède un emplacement de soutien et une arme, utilisés automatiquement. Le bruit des tirs augmente l'exposition.",
-        "The City replaces the old upgrades. Click a building to inspect effects and requirements. Buildings unlock agents, interactions and equipment. Each pigeon has one support slot and one weapon, used automatically. Gunfire noise increases exposure.",
-        "도시가 기존 업그레이드를 대신합니다. 건물을 클릭해 효과와 조건을 보세요. 요원, 상호작용, 장비를 해제할 수 있습니다. 각 비둘기의 지원 및 무기 슬롯은 자동 작동하며 총성은 노출을 높입니다."
+        "Une fois les objectifs remplis, terminez la journée en haut à droite. Pour arrêter avant, passez par Pause.\n\nLe bilan déduit les frais du bunker. Une journée ratée ne termine pas la campagne. Gardez au moins −100 cr et réussissez le dernier jour.",
+        "When all goals are complete, choose End Day beside the objective. To end early, open Pause.\n\nThe report deducts bunker costs. A failed day is survivable. Keep your balance at or above −100 credits and complete the final day.",
+        "모든 목표를 달성하면 목표 옆에서 하루 마무리를 선택하세요. 조기 종료는 일시 정지에서 가능합니다.\n\n정산 시 벙커 비용이 차감됩니다. 하루를 실패해도 계속할 수 있습니다. 잔액을 −100 이상 유지하고 마지막 날 임무를 완수하세요."
       ]
     },
     {
@@ -4043,9 +4043,9 @@
     {
       "key": "help.guide",
       "text": [
-        "Consulter les six pages du guide. Les opérations sont suspendues pendant la lecture.",
-        "Read the six-page guide. Operations pause while you read.",
-        "6쪽 안내서를 읽습니다. 읽는 동안 작전은 멈춥니다."
+        "Consultez une rubrique sans perdre de temps de jeu.",
+        "Look up a topic while the game clock is paused.",
+        "시간을 멈추고 원하는 항목을 찾아보세요."
       ]
     },
     {
@@ -4227,9 +4227,9 @@
     {
       "key": "help.ui.recall",
       "text": [
-        "Faire revenir l'agent au repos. Il récupère de l'énergie, mais cesse de contribuer aux interactions pendant son absence.",
-        "Send the agent back to rest. It recovers energy but stops contributing to interactions while away.",
-        "요원을 휴식 지점으로 보냅니다. 에너지가 회복되지만 복귀 중에는 상호작용에 참여하지 않습니다."
+        "Rappeler cet agent pour récupérer de l’énergie.",
+        "Bring this agent back to rest and recover energy.",
+        "요원을 불러 에너지를 회복시킵니다."
       ]
     },
     {
@@ -4323,9 +4323,9 @@
     {
       "key": "help.reduce",
       "text": [
-        "Revenir au mur de caméras et aux réglages des agents.",
-        "Return to the camera wall and agent settings.",
-        "카메라 화면과 요원 설정으로 돌아갑니다."
+        "Réafficher les ordres de l’agent.",
+        "Show the agent’s orders again.",
+        "요원 지시 패널을 다시 표시합니다."
       ]
     },
     {
@@ -4459,9 +4459,9 @@
     {
       "key": "help.tutorial",
       "text": [
-        "Afficher automatiquement le guide au début d'une nouvelle campagne.",
-        "Automatically show the guide at the start of a new campaign.",
-        "새 캠페인을 시작할 때 안내서를 자동으로 표시합니다."
+        "Apprendre les commandes en jouant le premier jour. Vous pouvez passer le tutoriel à tout moment.",
+        "Learn the controls during your first mission. You can skip the walkthrough.",
+        "첫 임무에서 조작법을 배웁니다. 언제든지 건너뛸 수 있습니다."
       ]
     },
     {
@@ -4651,9 +4651,9 @@
     {
       "key": "guide1.body",
       "text": [
-        "Les numéros de la carte montrent les pigeons. La grande caméra montre leur travail et ses résultats. Les jauges indiquent énergie, exposition et avancement. Les icônes vertes signalent les interactions actives ; survolez-les pour voir les partenaires et les conditions.",
-        "Map numbers show pigeons. The large feed shows their work and results. Gauges show energy, exposure and progress. Green icons mark active interactions; hover to see partners and conditions.",
-        "지도 숫자는 비둘기 위치입니다. 큰 카메라에서 행동과 결과를 봅니다. 막대는 에너지, 노출, 진행도입니다. 녹색 아이콘은 활성 상호작용이며 마우스를 올리면 조건을 확인할 수 있습니다."
+        "L’analyse est automatique. Pour identifier une personne, cliquez sur elle dans la caméra. Utilisez le bouton de cadrage près de l’objectif pour la retrouver.\n\nPour une filature, espacez les photos de 8 secondes. Pour deux angles, changez d’agent entre les clichés.",
+        "Scanning is automatic. To identify someone, click them in the camera view. Use Focus clue beside the objective to bring them into view.\n\nWhen tailing, wait 8 seconds between photos. For two angles, switch agents between shots.",
+        "관찰은 자동으로 진행됩니다. 신원을 확인하려면 화면에서 대상을 클릭하세요. 목표 옆의 단서 비추기 버튼으로 시점을 맞추세요.\n\n미행 사진은 8초 간격으로 찍으세요. 다른 각도가 필요하면 요원을 바꾸세요."
       ]
     },
     {
@@ -5123,17 +5123,17 @@
     {
       "key": "b.task.Observe",
       "text": [
-        "Terminer {0} analyse(s) au secteur {1}.",
-        "Complete {0} scan(s) in {1}.",
-        "{1}에서 분석 {0}회 완료."
+        "{1} : {0} analyse(s) à effectuer",
+        "Scan people in {1} ({0} required)",
+        "{1}에서 행인 관찰 {0}회"
       ]
     },
     {
       "key": "b.task.Identify",
       "text": [
-        "Identifier : {2}, secteur {1}.",
-        "Identify: {2}, in {1}.",
-        "{1}에서 {2} 확인."
+        "{1} : cliquez sur {2}.",
+        "Click the target in {1} — {2}.",
+        "{1}에서 {2} 클릭"
       ]
     },
     {
@@ -8270,6 +8270,118 @@
         "Aucun chantier affecté",
         "No assigned site",
         "배정된 현장 없음"
+      ]
+    },
+    {
+      "key": "deck.role",
+      "text": [
+        "PROFIL",
+        "ROLE",
+        "역할"
+      ]
+    },
+    {
+      "key": "deck.basic",
+      "text": [
+        "Retour aux ordres",
+        "Back to orders",
+        "지시로 돌아가기"
+      ]
+    },
+    {
+      "key": "deck.tune",
+      "text": [
+        "Réglages avancés",
+        "Fine-tune priorities",
+        "우선순위 조정"
+      ]
+    },
+    {
+      "key": "deck.tuneHelp",
+      "text": [
+        "Réglez les priorités, le risque et les talents de cet agent.",
+        "Adjust this agent’s priorities, risk and talents.",
+        "이 요원의 우선순위, 위험 감수와 특기를 조정합니다."
+      ]
+    },
+    {
+      "key": "coach.1",
+      "text": [
+        "Cliquez sur Breadcrumb sous la caméra. Chaque pigeon a sa propre vue.",
+        "Select Breadcrumb below the camera. Each pigeon has its own view.",
+        "카메라 아래에서 Breadcrumb을 선택하세요. 비둘기마다 시점이 다릅니다."
+      ]
+    },
+    {
+      "key": "coach.2",
+      "text": [
+        "Choisissez ÉCLAIREUR à droite. Breadcrumb observera les passants pour vous.",
+        "Choose SCOUT on the right. Breadcrumb will scan passersby for you.",
+        "오른쪽에서 정찰을 선택하세요. Breadcrumb이 행인을 자동으로 관찰합니다."
+      ]
+    },
+    {
+      "key": "coach.3",
+      "text": [
+        "Choisissez PLACE pour démarrer. Breadcrumb commencera à observer les passants.",
+        "Choose PLAZA to start the clock. Breadcrumb will begin scanning people.",
+        "광장을 선택하면 시간이 흐릅니다. Breadcrumb이 행인을 관찰합니다."
+      ]
+    },
+    {
+      "key": "coach.4",
+      "text": [
+        "Laissez Breadcrumb terminer son analyse. La barre sous la caméra indique sa progression.",
+        "Wait for Breadcrumb to finish scanning. Watch the progress bar below the camera.",
+        "Breadcrumb이 관찰을 마칠 때까지 기다리세요. 카메라 아래 막대에서 진행 상황을 확인하세요."
+      ]
+    },
+    {
+      "key": "coach.5",
+      "text": [
+        "Analyse terminée. Cliquez sur l’homme au chapeau rouge dans le cadre orange pour confirmer son identité.",
+        "Scan complete. Click the man in the red hat inside the orange corners to confirm his identity.",
+        "관찰 완료. 주황색 테두리 안의 빨간 모자를 쓴 남자를 클릭해 신원을 확인하세요."
+      ]
+    },
+    {
+      "key": "coach.6",
+      "text": [
+        "Cible confirmée. Terminez la journée pour voir vos gains et les frais du bunker.",
+        "Target confirmed. Select END DAY to review your earnings and bunker costs.",
+        "대상 확인 완료. 하루 마무리를 선택해 수입과 벙커 유지비를 확인하세요."
+      ]
+    },
+    {
+      "key": "coach.skip",
+      "text": [
+        "Passer le tutoriel",
+        "Skip tutorial",
+        "튜토리얼 건너뛰기"
+      ]
+    },
+    {
+      "key": "coach.skipHelp",
+      "text": [
+        "Continuez la mission sans aide. Le temps reprend.",
+        "Keep playing this mission without prompts. The clock resumes.",
+        "안내를 종료하고 임무를 계속합니다. 시간이 다시 흐릅니다."
+      ]
+    },
+    {
+      "key": "coach.held",
+      "text": [
+        "Le temps est suspendu. Prenez le temps de choisir.",
+        "The clock is stopped. Take your time.",
+        "시간이 멈췄습니다. 천천히 선택하세요."
+      ]
+    },
+    {
+      "key": "coach.live",
+      "text": [
+        "Le temps avance. Les pigeons se déplacent et travaillent seuls.",
+        "The clock is running. Your pigeons move and work on their own.",
+        "시간이 흐릅니다. 비둘기는 알아서 이동하고 임무를 수행합니다."
       ]
     }
   ]

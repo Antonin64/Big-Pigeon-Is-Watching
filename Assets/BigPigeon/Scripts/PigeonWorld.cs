@@ -72,6 +72,21 @@ namespace BigPigeon
             var tail=Part("Tail",t,new Vector3(0,.44f,-.43f),new Vector3(.27f,.09f,.34f),"405864");tail.transform.localEulerAngles=new Vector3(-18,0,0);
             return g;
         }
+        public static void FitLenses(Transform agent)
+        {
+            foreach(Transform part in agent)
+                if(part.name=="Eye"||part.name=="Pupil")part.gameObject.SetActive(false);
+            for(int side=-1;side<=1;side+=2)
+            {
+                var lens=Group("Optics",agent,new Vector3(side*.144f,.953f,.323f)).transform;
+                lens.localRotation=Quaternion.LookRotation(new Vector3(side,.18f,.42f));
+                Part("Housing",lens,Vector3.zero,new Vector3(.132f,.132f,.08f),"101D28",PrimitiveType.Sphere);
+                Part("Ring",lens,Vector3.forward*.024f,new Vector3(.106f,.106f,.052f),"FFEAC7",PrimitiveType.Sphere);
+                Part("Glass",lens,Vector3.forward*.035f,new Vector3(.084f,.084f,.048f),"102332",PrimitiveType.Sphere);
+                Part("Record",lens,Vector3.forward*.055f,Vector3.one*.029f,"FF4918",PrimitiveType.Sphere);
+            }
+        }
+
         public static GameObject Human(Transform p,int id)
         {
             string[] coats={"B75143","E0B76E","3E737C","E5DFCC","687851"};

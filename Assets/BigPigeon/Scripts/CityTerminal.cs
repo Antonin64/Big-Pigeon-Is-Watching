@@ -5,7 +5,7 @@ namespace BigPigeon
     {
         void CityScreen()
         {
-            Shade();Box(new Rect(100,60,1400,880),panel);Border(new Rect(100,60,1400,880),line);
+            Cabinet(new Rect(100,60,1400,880));
             Text(140,88,920,52,L.T("ct.title"),33,ink,true,title);Text(1110,97,190,40,G.funds+" cr",27,gold,true,title);
             if(Btn(new Rect(1320,96,138,42),L.T("close"),false,true,L.T("help.close")))G.CloseCity();
             string[] tabs={"ct.buildings","ct.loadout","ct.map","t.technologies","t.sites"};
@@ -72,7 +72,7 @@ namespace BigPigeon
             {
                 float y=305+i*90;bool selected=G.selected==i;
                 Box(new Rect(1050,y,388,77),selected?line:panel);Border(new Rect(1050,y,388,77),selected?gold:line);
-                BirdMark(1063,y+12,42,selected?gold:mint);
+                Seal(1063,y+12,42);
                 Text(1120,y+12,305,30,G.birds[i].name,20,ink,true);
                 Text(1120,y+43,305,25,L.Sector(G.birds[i].sector),14,muted);
                 if(Hotspot(new Rect(1050,y,388,77),G.birds[i].name,L.T("ct.selectAgent")))G.Select(i);

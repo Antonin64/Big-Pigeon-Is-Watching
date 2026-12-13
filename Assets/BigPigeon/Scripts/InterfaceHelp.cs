@@ -27,7 +27,7 @@ namespace BigPigeon
             var style=new GUIStyle(label){font=sans,fontSize=17,wordWrap=true,padding=new RectOffset(12,12,10,10)};
             style.normal.textColor=ink;
             float width=440,height=Mathf.Max(64,style.CalcHeight(new GUIContent(hoverText),width));
-            float x=Mathf.Clamp(hoverPoint.x+18,12,1600-width-12),y=hoverPoint.y+24;
+            float x=Mathf.Clamp(hoverPoint.x+18,CanvasBounds.xMin+12,CanvasBounds.xMax-width-12),y=hoverPoint.y+24;
             if(y+height>985)y=Mathf.Max(12,hoverPoint.y-height-15);
             var rect=new Rect(x,y,width,height);Box(rect,bg);Border(rect,gold);GUI.Label(rect,hoverText,style);
         }
