@@ -77,15 +77,43 @@ namespace BigPigeon
         {
             props.Add(GameObject.Find("BIN_07")!=null?GameObject.Find("BIN_07").transform:Marker("Bin evidence",new Vector3(-11,0,-.5f),"B8D6A2",1.4f));
             props.Add(Marker("SEALED CRATE",new Vector3(10,.1f,2),"CA9C54",1.4f));
-            var mast=Marker("SEAGULL ANTENNA",new Vector3(12,.1f,8),"677E80",3);
-            PigeonWorld.Part("Antenna arm",mast,new Vector3(0,3,0),new Vector3(2,.13f,.15f),"D9C57C");props.Add(mast);
+            var mast=Marker("SEAGULL ANTENNA",new Vector3(12,.1f,8),"677E80",4.9f);
+            PigeonWorld.Part("Antenna arm",mast,new Vector3(0,4.6f,0),new Vector3(2,.09f,.1f),"D9C57C");props.Add(mast);
             props.Add(Marker("DUCK ARCHIVE",new Vector3(-6,.1f,8),"739A89",1.4f));
         }
         Transform Marker(string name,Vector3 p,string color,float h)
         {
             var t=PigeonWorld.Group(name,g.dynamicRoot,p).transform;
-            PigeonWorld.Part("Case",t,new Vector3(0,h*.5f,0),new Vector3(.75f,h,.65f),color);
-            PigeonWorld.Part("Signal",t,new Vector3(0,h+.12f,0),new Vector3(.3f,.25f,.3f),"E8C267",PrimitiveType.Sphere);return t;
+            // Evidence keeps the size of its photo frame: a crate, a filing cabinet or a lattice mast.
+            var m=new Mason();string paint="#"+color;
+            if(h>2)
+            {
+                m.Box("Concrete",0,.15f,0,.9f,.3f,.9f);
+                for(int k=0;k<4;k++)
+                {
+                    float x=k%2==0?-1:1,z=k<2?-1:1;m.Bar(paint,new Vector3(x*.3f,.3f,z*.3f),new Vector3(x*.08f,h,z*.08f),.035f);
+                    for(int n=0;n<5;n++){float a=Mathf.Lerp(.3f,.08f,n/5f),c=Mathf.Lerp(.3f,.08f,(n+1)/5f);float y=.3f+(h-.3f)*n/5,top=.3f+(h-.3f)*(n+1)/5;m.Push(Vector3.zero,k*90);m.Bar(paint,new Vector3(-a,y,-a),new Vector3(c,top,-c),.018f);m.Pop();}
+                }
+            }
+            else if(name=="DUCK ARCHIVE")
+            {
+                m.Box(paint,0,h*.5f,0,.75f,h,.65f);
+                for(int k=0;k<4;k++){float y=.2f+k*(h-.1f)/4;m.Box("Iron",0,y,-.33f,.69f,.3f,.02f);m.Box(paint,0,y,-.345f,.65f,.27f,.03f);m.Box("Cream",0,y+.05f,-.365f,.22f,.08f,.01f);m.Box("Brass",0,y-.06f,-.38f,.2f,.03f,.04f);}
+            }
+            else
+            {
+                m.Box("WoodDark",0,h*.5f,0,.68f,h-.04f,.58f);
+                for(int side=0;side<4;side++)
+                {
+                    float w=side%2==0?.75f:.65f,d=side%2==0?-.31f:-.36f;m.Push(Vector3.zero,side*90);
+                    for(int k=0;k<5;k++)m.Box("WoodLight",0,.14f+k*(h-.02f)/5,d,w-.04f,h/5-.035f,.04f);
+                    for(int e=-1;e<=1;e+=2)m.Box("WoodLight",e*(w*.5f-.05f),h*.5f,d-.02f,.09f,h,.05f);
+                    m.Bar("WoodLight",new Vector3(-w*.4f,.1f,d-.025f),new Vector3(w*.4f,h-.1f,d-.025f),.04f);m.Pop();
+                }
+                for(int k=0;k<4;k++)m.Box("WoodLight",-.27f+k*.18f,h,0,.165f,.04f,.65f);
+                m.Box("Red",0,h*.62f,-.37f,.3f,.2f,.02f);
+            }
+            m.Ball("Lamp",new Vector3(0,h+.08f,0),.09f,10);m.Finish("Case",t);return t;
         }
         public Vector3 Focus
         {

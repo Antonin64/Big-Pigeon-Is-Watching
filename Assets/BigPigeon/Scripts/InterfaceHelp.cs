@@ -24,12 +24,13 @@ namespace BigPigeon
             if(string.IsNullOrEmpty(hoverText)){lastHover="";return;}
             if(lastHover!=hoverText){lastHover=hoverText;hoverStart=Time.realtimeSinceStartup;}
             if(Time.realtimeSinceStartup-hoverStart<.25f)return;
-            var style=new GUIStyle(label){font=sans,fontSize=17,wordWrap=true,padding=new RectOffset(12,12,10,10)};
+            Use(Sheet);
+            var style=new GUIStyle(label){font=sans,fontSize=17,wordWrap=true,padding=new RectOffset(14,14,14,12)};
             style.normal.textColor=ink;
             float width=440,height=Mathf.Max(64,style.CalcHeight(new GUIContent(hoverText),width));
             float x=Mathf.Clamp(hoverPoint.x+18,CanvasBounds.xMin+12,CanvasBounds.xMax-width-12),y=hoverPoint.y+24;
             if(y+height>985)y=Mathf.Max(12,hoverPoint.y-height-15);
-            var rect=new Rect(x,y,width,height);Box(rect,bg);Border(rect,gold);GUI.Label(rect,hoverText,style);
+            var rect=new Rect(x,y,width,height);PaperSheet(rect,PigeonWorld.Hex("F5EFDC"));Box(new Rect(rect.x,rect.y,rect.width,4),red);GUI.Label(rect,hoverText,style);
         }
         string HelpFor(string caption)
         {

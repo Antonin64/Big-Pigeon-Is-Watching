@@ -1,5 +1,13 @@
 # Big Pigeon Is Watching — Campagne de 30 jours, v0.9
 
+## Interface « guerre froide »
+
+Le menu principal est un bureau 3D filmé par sa propre caméra (`SpyDesk.cs`, décor dans `SpyDeskSet.cs`, entrées dans `DeskMenu.cs`) : dossier = nouvelle partie, moniteur = sauvegarde, manuel = aide, magnétophone = options, porte = quitter. Le téléphone et la lampe sont décoratifs. Souris ou flèches + Entrée.
+
+En jeu, `SpyKit.cs` fournit deux finitions, `Steel` (console) et `Sheet` (papier). `Use(...)` change la signification des couleurs `ink`, `panel`, `mint`, etc. : un nouvel écran appelle `Cabinet` pour un document ou `Rack` pour une machine.
+
+Polices (SIL OFL) : Saira Stencil One, Courier Prime, Barlow Semi Condensed ; AgencyHangul pour le coréen.
+
 La campagne continue après la première victoire du jour 20. Les jours 21–30 ajoutent dix opérations inédites, chacune avec ses propres objets et règles en trois étapes : clinique des siestes, broyeur à formulaires, frigo en panique, châteaux à défendre, concert, catch, blanchisserie balistique, pompiers, banque de miettes et fête d’autonomie.
 
 Voir [les missions et leurs règles](Expansion-v0.9.md). Le panneau de mission affiche l’étape courante, les profils utiles, la progression du travail et les trois objectifs. La carte et « Voir la scène » suivent le point utile. Les anciennes sauvegardes sont compatibles et leurs choix de campagne sont conservés. Le jour 30 est désormais la dernière opération.
@@ -16,6 +24,15 @@ Les nouveaux comportements sont débloqués progressivement pendant la campagne.
 | 15 | Chantier collectif | Un soutien proche accélère de 40% le travail du bâtisseur. |
 
 Les trois autres technologies sont des recherches facultatives, disponibles dans **Ville > Technologies** : Préfabrication (jour 8, 100 cr), Soins avancés (jour 14, 130 cr), Bec renforcé (jour 16, 160 cr). Elles sont permanentes et sauvegardées. Aucun achat n’est obligatoire pour terminer la campagne.
+
+## Ville 3D
+
+La ville est générée par le code au chargement de la scène (`CitySet.cs` : parc et rues ; `CityStreets.cs` : Mur, immeubles, horizon, circulation). La scène ne contient que le composant `CitySet`. `Mason.cs` assemble les formes en un seul maillage par quartier. Les bâtiments du joueur sont dans `AgencyBuildings.cs`, les personnages et oiseaux dans `PigeonWorld.cs`.
+
+- Textures et ciel : `Art/City`. Matériaux : `Resources/City`, écrits par `Editor/CityMaterials.cs` (menu « Big Pigeon/Rebuild city materials »).
+- « Big Pigeon/Rebuild city in scene » remplace la ville, la lumière et le modèle de pigeon sans toucher aux réglages du directeur.
+- Le parc va de x -19 à 21 et de z -14 à 17. Rien de solide ne doit être ajouté sur les trajets. Le côté sud reste bas, car les caméras y volent à 8 m de haut.
+- L'anneau « Horizon » ferme la vue à 116 m. Les caméras des pigeons voient à 150 m : ne pas réduire cette distance.
 
 ## Construction
 

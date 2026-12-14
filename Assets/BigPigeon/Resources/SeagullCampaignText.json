@@ -8383,6 +8383,126 @@
         "The clock is running. Your pigeons move and work on their own.",
         "시간이 흐릅니다. 비둘기는 알아서 이동하고 임무를 수행합니다."
       ]
+    },
+    {
+      "key": "desk.hint",
+      "text": [
+        "Cliquez sur un objet du bureau  /  Flèches + Entrée",
+        "Click an object on the desk  /  Arrows + Enter",
+        "책상 위 물건을 클릭하세요  /  방향키 + Enter"
+      ]
+    },
+    {
+      "key": "desk.nosave",
+      "text": [
+        "Aucune transmission : commencez d'abord une campagne avec le dossier.",
+        "No transmission yet: start a campaign with the dossier first.",
+        "수신 기록이 없습니다. 먼저 서류철로 캠페인을 시작하세요."
+      ]
+    },
+    {
+      "key": "desk.phone",
+      "text": [
+        "Ligne rouge",
+        "Hotline",
+        "직통 전화"
+      ]
+    },
+    {
+      "key": "desk.phone.help",
+      "text": [
+        "Décrocher la ligne directe avec le nid.",
+        "Pick up the direct line to the nest.",
+        "둥지와 연결된 직통 전화를 받습니다."
+      ]
+    },
+    {
+      "key": "desk.lamp",
+      "text": [
+        "Lampe",
+        "Lamp",
+        "전등"
+      ]
+    },
+    {
+      "key": "desk.lamp.help",
+      "text": [
+        "Allumer ou éteindre la lampe du bureau.",
+        "Switch the desk lamp on or off.",
+        "책상 전등을 켜거나 끕니다."
+      ]
+    },
+    {
+      "key": "desk.call.0",
+      "text": [
+        "« Rou. Je répète : rou. La miette est dans le nid. »",
+        "“Coo. I repeat: coo. The crumb is in the nest.”",
+        "“구구. 반복한다, 구구. 빵 부스러기가 둥지에 있다.”"
+      ]
+    },
+    {
+      "key": "desk.call.1",
+      "text": [
+        "« Le baguettier passe à l'Est à midi. Venez seul. Et affamé. »",
+        "“The baguette crosses to the East at noon. Come alone. And hungry.”",
+        "“바게트가 정오에 동쪽으로 넘어간다. 혼자 와라. 배고픈 채로.”"
+      ]
+    },
+    {
+      "key": "desk.call.2",
+      "text": [
+        "« Cette ligne est sur écoute. Par nous. Bonjour, nous. »",
+        "“This line is tapped. By us. Hello, us.”",
+        "“이 회선은 도청되고 있다. 우리가. 안녕, 우리.”"
+      ]
+    },
+    {
+      "key": "desk.call.3",
+      "text": [
+        "« L'amiral Écume sait pour les frites. Brûlez le cornet. »",
+        "“Admiral Foam knows about the fries. Burn the cone.”",
+        "“포말 제독이 감자튀김을 알고 있다. 봉투를 태워라.”"
+      ]
+    },
+    {
+      "key": "stamp.secret",
+      "text": [
+        "TRÈS SECRET",
+        "TOP SECRET",
+        "극비"
+      ]
+    },
+    {
+      "key": "stamp.won",
+      "text": [
+        "ACCOMPLI",
+        "COMPLETE",
+        "완수"
+      ]
+    },
+    {
+      "key": "stamp.lost",
+      "text": [
+        "ÉCHEC",
+        "FAILED",
+        "실패"
+      ]
+    },
+    {
+      "key": "stamp.city",
+      "text": [
+        "SALLE DE GUERRE",
+        "WAR ROOM",
+        "작전 상황실"
+      ]
+    },
+    {
+      "key": "hud.funds",
+      "text": [
+        "CAISSE",
+        "FUNDS",
+        "자금"
+      ]
     }
   ]
 }

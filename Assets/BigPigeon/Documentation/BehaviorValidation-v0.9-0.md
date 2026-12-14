@@ -1034,6 +1034,35 @@ PASS / translations / t.action.done
 PASS / translations / t.doneHint
 PASS / translations / t.assigned
 PASS / translations / t.unassigned
+PASS / translations / deck.role
+PASS / translations / deck.basic
+PASS / translations / deck.tune
+PASS / translations / deck.tuneHelp
+PASS / translations / coach.1
+PASS / translations / coach.2
+PASS / translations / coach.3
+PASS / translations / coach.4
+PASS / translations / coach.5
+PASS / translations / coach.6
+PASS / translations / coach.skip
+PASS / translations / coach.skipHelp
+PASS / translations / coach.held
+PASS / translations / coach.live
+PASS / translations / desk.hint
+PASS / translations / desk.nosave
+PASS / translations / desk.phone
+PASS / translations / desk.phone.help
+PASS / translations / desk.lamp
+PASS / translations / desk.lamp.help
+PASS / translations / desk.call.0
+PASS / translations / desk.call.1
+PASS / translations / desk.call.2
+PASS / translations / desk.call.3
+PASS / translations / stamp.secret
+PASS / translations / stamp.won
+PASS / translations / stamp.lost
+PASS / translations / stamp.city
+PASS / translations / hud.funds
 PASS / equipment mission mechanics removed
 PASS / equipment removed from campaign state
 PASS / distinct nearby scout and forager activate cover
@@ -1081,7 +1110,7 @@ PASS / day 07 solved through behaviors / 36,9s / 0 fries / 0 captures
 PASS / day 7 economic settlement remains consistent
 PASS / day 08 solved through behaviors / 25,5s / 0 fries / 0 captures
 PASS / day 8 economic settlement remains consistent
-PASS / day 09 solved through behaviors / 10,4s / 0 fries / 0 captures
+PASS / day 09 solved through behaviors / 9,2s / 0 fries / 0 captures
 PASS / day 9 economic settlement remains consistent
 PASS / day 10 solved through behaviors / 48,6s / 16 fries / 0 captures
 PASS / day 10 economic settlement remains consistent
@@ -1129,4 +1158,4 @@ PASS / full campaign reaches an earned ending
 PASS / alternative finale 1 requires and completes different behavior goals
 PASS / alternative finale 2 requires and completes different behavior goals
 
-1128 checks passed. Simulated movement, neural intent, real cooperation, photos, resource accounting, sound assets and both camera modes; no player binary exported.
+1157 checks passed. Simulated movement, neural intent, real cooperation, photos, resource accounting, sound assets and both camera modes; no player binary exported.

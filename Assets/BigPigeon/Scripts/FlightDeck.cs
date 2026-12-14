@@ -53,53 +53,71 @@ namespace BigPigeon
             float width = right - left;
             bool teaching = G.Guiding;
             if (teaching) { fullFeed = false; advanced = false; }
-            Seal(left, 27, 46);
-            Text(left+64, 33, 290, 45, L.F("day", G.day)+"   "+G.TimeLabel, 25, paper, true, title);
+            Metal(new Rect(CanvasBounds.x-12,-12,CanvasBounds.width+24,104),false);
+            Seal(left, 19, 54);
+            Text(left+68, 14, 190, 40, L.F("day", G.day), 30, paper, false, title);
+            Text(left+68, 50, 190, 32, G.TimeLabel, 23, gold, true, mono);
             if (!teaching)
             {
-                Text(left+370, 38, 160, 34, G.funds+" cr", 21, G.funds<0?red:ink, true);
-                Text(left+534, 38, 208, 36, L.T("c.food")+"  "+G.stock, 18, ink);
-                Text(left+752, 38, 236, 36, L.T("threat")+"  "+Mathf.RoundToInt(G.threat*100)+"%", 17, G.threat>.6f?red:muted);
-                if (Btn(new Rect(right-380, 25, 149, 51), L.T("ct.open"),false,true,L.T("ct.help.0"))) OpenCityView(0);
-                if (Btn(new Rect(right-207, 25, 78, 51), "×"+G.speed)) G.speed=G.speed==1?2:G.speed==2?4:1;
+                Readout(new Rect(left+262, 16, 150, 60), L.T("hud.funds"), G.funds+" cr", G.funds<0?red:gold);
+                Readout(new Rect(left+424, 16, 150, 60), L.T("c.food"), G.stock.ToString(), mint);
+                Meter(new Rect(left+596, 14, 124, 64), G.threat);
+                Text(left+734, 18, 196, 28, L.T("threat"), 16, muted);
+                Text(left+734, 46, 130, 32, Mathf.RoundToInt(G.threat*100)+" %", 25, G.threat>.6f?red:ink, true, mono);
+                if (Btn(new Rect(right-380, 19, 149, 52), L.T("ct.open"),false,true,L.T("ct.help.0"))) OpenCityView(0);
+                if (Btn(new Rect(right-217, 19, 84, 52), "×"+G.speed)) G.speed=G.speed==1?2:G.speed==2?4:1;
             }
-            if (Btn(new Rect(right-117, 25, 117, 51), L.T("pause"))) G.paused=true;
+            if (Btn(new Rect(right-119, 19, 119, 52), L.T("pause"))) G.paused=true;
 
-            Rect banner = new Rect(left, 98, width, 108);
+            Rect banner = new Rect(left, 108, width, 98);
             if (teaching) Coach(banner);
             else MissionPanel(banner);
 
             bool showOrders=!fullFeed && G.lesson!=Lesson.Agent;
-            float feedWidth = showOrders ? width-524 : width;
-            Feed(new Rect(left, 230, feedWidth, 558));
-            CameraBar(new Rect(left, 788, feedWidth, 67));
-            Roster(new Rect(left, 877, feedWidth, 90));
-            if (showOrders) Orders(new Rect(right-500, 230, 500, 737));
+            float feedWidth = showOrders ? width-520 : width;
+            var view=new Rect(left+14, 236, feedWidth-28, 540);
+            Feed(view);
+            TubeBezel(view);
+            CameraBar(new Rect(left, 798, feedWidth, 64));
+            Roster(new Rect(left, 876, feedWidth, 100));
+            if (showOrders) Orders(new Rect(right-500, 222, 500, 754));
+        }
+
+        // Continuous teletype form, with its sprocket holes.
+        void Teletype(Rect r)
+        {
+            PaperSheet(r);
+            for(int s=0;s<2;s++)
+            {
+                float x=s==0?r.x+8:r.xMax-16;
+                for(float y=r.y+9;y<r.yMax-8;y+=18)Disc(new Rect(x,y,8,8),PigeonWorld.Hex("3A3B30"));
+                Box(new Rect(s==0?r.x+24:r.xMax-25,r.y,1,r.height),new Color(line.r,line.g,line.b,.45f));
+            }
         }
 
         void Coach(Rect r)
         {
-            Box(r,panel);
-            Box(new Rect(r.x,r.y,5,r.height),orange);
+            var previous=Use(Sheet);
+            Teletype(r);
             int step=(int)G.lesson;
-            Text(r.x+26,r.y+34,115,44,step+" / 6",27,orange,true,mono);
-            Text(r.x+156,r.y+10,r.width-456,88,L.T("coach."+step),23,paper,true,null,TextAnchor.MiddleLeft);
+            Text(r.x+44,r.y+30,96,44,step+" / 6",28,red,true,mono);
+            Text(r.x+150,r.y+6,r.width-470,86,L.T("coach."+step),24,ink,true,null,TextAnchor.MiddleLeft);
             if(G.lesson==Lesson.Finish)
             {
-                if(Btn(new Rect(r.xMax-270,r.y+22,248,64),L.T("finish"),true))G.EndDay();
+                if(Btn(new Rect(r.xMax-290,r.y+18,248,62),L.T("finish"),true))G.EndDay();
             }
-            else if(Btn(new Rect(r.xMax-270,r.y+26,248,56),L.T("coach.skip"),false,true,L.T("coach.skipHelp")))
+            else if(Btn(new Rect(r.xMax-290,r.y+21,248,56),L.T("coach.skip"),false,true,L.T("coach.skipHelp")))
                 G.lesson=Lesson.Off;
+            Use(previous);
         }
 
         void MissionPanel(Rect r)
         {
+            var previous=Use(Sheet);
             var task=G.campaign.Current;
             bool photo=task!=null&&(G.campaign.Npc>=0||task.kind==TaskKind.Photo);
             bool choice=task!=null&&task.kind==TaskKind.Choice;
-            Color accent=G.Success?mint:orange;
-            Box(r,panel);
-            Box(new Rect(r.x,r.y,5,r.height),accent);
+            Teletype(r);
             string progress=L.F("c.stage",Mathf.Min(G.progress+1,G.Mission.required),G.Mission.required);
             if(task!=null&&task.count>1)progress+="     "+G.campaign.stepValue+" / "+task.count;
             if(task!=null&&G.day<=6)
@@ -107,70 +125,89 @@ namespace BigPigeon
                 string role=task.kind==TaskKind.Collect?"thief":task.kind==TaskKind.Observe?"scout":task.kind==TaskKind.Explore?"explorer":null;
                 if(role!=null)progress+="     /     "+L.T(role);
             }
-            Text(r.x+24,r.y+13,r.width-550,26,progress,17,accent,true,mono);
-            Text(r.x+24,r.y+42,r.width-550,60,G.Mission.goal,24,paper,true);
-            RegisterHover(new Rect(r.x,r.y,r.width-540,r.height),G.campaign.Hint);
-            float x=r.xMax-(photo||G.Success?496:240);
-            if(Btn(new Rect(x,r.y+24,218,60),L.T("c.dossier"),choice))
+            Text(r.x+42,r.y+10,r.width-590,26,progress,18,G.Success?mint:red,true,mono);
+            Text(r.x+42,r.y+36,r.width-590,58,G.Mission.goal,25,ink,true);
+            RegisterHover(new Rect(r.x,r.y,r.width-570,r.height),G.campaign.Hint);
+            float x=r.xMax-(photo||G.Success?522:280);
+            if(Btn(new Rect(x,r.y+19,226,60),L.T("c.dossier"),choice))
             {
                 operationTab=0;
                 G.OpenOperations();
             }
-            Rect action=new Rect(r.xMax-262,r.y+24,240,60);
+            Rect action=new Rect(r.xMax-282,r.y+19,240,60);
             if(G.Success)
             {
                 if(Btn(action,L.T("finish"),true))G.EndDay();
             }
             else if(photo&&Btn(action,L.T("ui.focusClue"),true,true,L.T("help.ui.focusClue")))G.FocusOperation();
+            Use(previous);
         }
 
         void CameraBar(Rect r)
         {
             var b=G.birds[G.selected];
-            Box(r,panel);
+            Metal(r,false);
             bool inspecting=G.lesson==Lesson.Target;
-            Text(r.x+20,r.y+19,r.width-365,38,inspecting?L.T("inspect"):G.lesson==Lesson.Finish?L.T("c.done"):L.T(b.status),19,inspecting?gold:ActionColor(b),true);
+            float screen=r.width-(G.Guiding?24:362);
+            Well(new Rect(r.x+12,r.y+9,screen,46));
+            Text(r.x+28,r.y+19,screen-32,30,inspecting?L.T("inspect"):G.lesson==Lesson.Finish?L.T("c.done"):L.T(b.status),20,inspecting?gold:ActionColor(b),true,mono);
             float progress=G.extension.Controls(b)?G.extension.WorkProgress:b.ActionProgress;
+            var meter=new Rect(r.x+17,r.y+50,screen-10,3);
             if(!G.LessonWaiting&&(G.extension.Controls(b)||b.activity==BirdActivity.Watching||b.activity==BirdActivity.Collecting))
-                Bar(new Rect(r.x,r.y,r.width,5),progress,mint);
+                Bar(meter,progress,mint);
             if(b.activity==BirdActivity.Building&&G.tech.Job(b)!=null)
-                Bar(new Rect(r.x,r.y,r.width,5),G.tech.Job(b).work/12f,gold);
+                Bar(meter,G.tech.Job(b).work/12f,gold);
             if(!G.Guiding)
             {
-                if(Btn(new Rect(r.xMax-334,r.y+10,156,46),L.T("view.short")))G.ToggleView();
-                if(Btn(new Rect(r.xMax-166,r.y+10,154,46),L.T(fullFeed?"reduce":"enlarge")))fullFeed=!fullFeed;
+                if(Btn(new Rect(r.xMax-334,r.y+9,154,44),L.T("view.short")))G.ToggleView();
+                if(Btn(new Rect(r.xMax-168,r.y+9,154,44),L.T(fullFeed?"reduce":"enlarge")))fullFeed=!fullFeed;
             }
         }
 
+        // One index card per agent, each with its own live picture.
         void Roster(Rect r)
         {
+            var previous=Use(Sheet);
             float w=(r.width-12*(G.birds.Count-1))/G.birds.Count;
             for(int i=0;i<G.birds.Count;i++)
             {
                 var b=G.birds[i];
-                Rect card=new Rect(r.x+i*(w+12),r.y,w,r.height);
-                bool prompt=G.lesson==Lesson.Agent&&i==0;
-                bool selected=i==G.selected;
+                bool prompt=G.lesson==Lesson.Agent&&i==0,selected=i==G.selected;
+                Rect card=new Rect(r.x+i*(w+12),selected?r.y-4:r.y+4,w,r.height-4);
                 bool hover=GUI.enabled&&card.Contains(Event.current.mousePosition)&&!G.Guiding;
-                Box(card,prompt?orange:hover?surface:panel);
-                if(selected)Box(new Rect(card.x,card.y,w,4),prompt?paper:mint);
-                Text(card.x+13,card.y+15,w-26,32,(i+1)+"   "+b.name,20,prompt?bg:ink,true);
-                string location=b.caught>0?L.T("offline"):L.Sector(b.sector);
-                Text(card.x+13,card.y+49,w-26,37,location,16,prompt?bg:b.caught>0?red:muted);
+                PaperSheet(card,prompt&&Blink(1.1f)?highlighter:selected||hover?PigeonWorld.Hex("F5EFDC"):PigeonWorld.Hex("CFC29E"));
+                if(selected)Box(new Rect(card.x,card.y,w,5),enamel);
+                float photo=w>300?126:w>250?92:72;
+                Print(new Rect(card.x+9,card.y+13,photo,card.height-23),b.caught>0?null:b.feed,0);
+                float x=card.x+photo+20,room=w-photo-28;
+                Text(x,card.y+12,room,44,(i+1)+"  "+b.name,21,ink,true);
+                Text(x,card.y+(w>300?44:54),room,w>300?44:36,b.caught>0?L.T("offline"):L.Sector(b.sector),16,b.caught>0?red:muted);
                 string info=b.name+"  /  "+L.Sector(b.sector)+"\n"+L.F("energy",Mathf.RoundToInt(b.energy*100))+"   "+L.F("c.exposure",Mathf.RoundToInt(b.exposure*100));
                 if((!G.Guiding||prompt)&&Hotspot(card,b.name,info))G.PickAgent(i);
             }
+            Use(previous);
         }
 
         void Orders(Rect r)
         {
             var b=G.birds[G.selected];
             float x=r.x+24;
-            Box(r,panel);
-            Text(x,258,452,55,b.name,32,paper,true,title);
+            var previous=Use(Sheet);
+            Round(new Rect(r.x+26,r.y-12,170,30),manila,6);
+            PaperSheet(r);
+            PersonnelFile(r,x,b);
+            Use(previous);
+        }
+
+        // Personnel file of the selected agent.
+        void PersonnelFile(Rect r,float x,BirdState b)
+        {
+            Text(x,r.y+20,306,62,b.name,36,ink,false,title);
+            Print(new Rect(r.xMax-146,r.y+12,120,78),b.caught>0?null:b.feed,2.5f);
+            PaperClip(r.xMax-96,r.y-12);
             if(G.Guiding)
             {
-                Text(x,318,452,85,G.Mission.goal,19,mint,true);
+                Text(x,326,452,85,G.Mission.goal,20,mint,true);
                 Text(x,759,452,154,L.T(G.LessonWaiting?"coach.held":"coach.live"),19,muted);
             }
             else
@@ -185,12 +222,12 @@ namespace BigPigeon
             {
                 if(!G.Guiding||G.lesson>=Lesson.Role)
                 {
-                    Text(x,422,452,35,L.T("deck.role"),20,muted,true);
+                    Text(x,422,452,35,L.T("deck.role"),19,muted,true,mono);
                     ChoiceRow(x,469,true);
                 }
                 if(!G.Guiding||G.lesson>=Lesson.Sector)
                 {
-                    Text(x,570,452,35,L.T("sector"),20,muted,true);
+                    Text(x,570,452,35,L.T("sector"),19,muted,true,mono);
                     ChoiceRow(x,617,false);
                 }
             }
@@ -214,7 +251,7 @@ namespace BigPigeon
                 bool chosen=(role?preferred:b.sector)==i;
                 if(G.Guiding && G.lesson>(role?Lesson.Role:Lesson.Sector))
                 {
-                    if(chosen)Text(x,y,452,62,L.T(key),22,mint,true);
+                    if(chosen){Text(x+34,y,418,62,L.T(key),24,ink,true);Box(new Rect(x,y+3,22,22),ink);}
                     continue;
                 }
                 bool active=G.Guiding?prompt:chosen;

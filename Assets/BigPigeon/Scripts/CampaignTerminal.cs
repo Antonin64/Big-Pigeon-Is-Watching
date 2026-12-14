@@ -8,7 +8,7 @@ namespace BigPigeon
         {
             if(G.campaign==null)return;var c=G.campaign;var s=c.Current;
             Cabinet(new Rect(150,65,1300,885));
-            Text(192,96,890,56,L.T("c.dossier")+" / "+G.Mission.title,27,ink,true,title);
+            Text(192,96,890,56,L.T("c.dossier")+" / "+G.Mission.title,29,ink,false,title);
             if(Btn(new Rect(1105,99,128,43),L.T(G.paused?"resume":"pause"),G.paused,G.running,L.T("help.pause"),L.T("ui.startFirst")))G.paused=!G.paused;
             if(Btn(new Rect(1245,99,163,43),L.T(G.briefing?"ui.closeDossier":"ui.seeCameras"),false,true,L.T("help.close")))G.opsOpen=false;
             Text(192,164,1216,40,L.F("b.status",G.stock,G.story.intel,Mathf.RoundToInt(G.threat*100),c.CompletedCount,c.Total),17,mint);
@@ -17,7 +17,7 @@ namespace BigPigeon
             {
                 float y=252+i*62;bool current=c.index==i&&!c.Complete,active=c.Active(i);
                 string prefix=c.Done(i)?"✓ ":active?"• ":"→ ";
-                if(Btn(new Rect(192,y,740,54),prefix+c.Describe(c.tasks[i]),current,active,L.T(c.Done(i)?"b.doneHelp":active?"b.focusHelp":"b.lockedHelp"),L.T(c.Done(i)?"b.doneHelp":"b.lockedHelp")))c.FocusTask(i);
+                if(Btn(new Rect(192,y,740,54),prefix+c.Describe(c.tasks[i]),current,active,L.T(c.Done(i)?"b.doneHelp":active?"b.focusHelp":"b.lockedHelp"),L.T(c.Done(i)?"b.doneHelp":"b.lockedHelp"),selection:true))c.FocusTask(i);
             }
             Bar(new Rect(192,510,740,5),c.CompletedCount/(float)c.Total,mint);
             Text(192,535,740,112,c.Hint,18,ink);
@@ -37,8 +37,8 @@ namespace BigPigeon
                 if(Btn(new Rect(192,877,photo?360:740,44),L.T("ui.seeCameras"),false,G.running,L.T("help.ui.seeCameras"),L.T("ui.startFirst")))G.opsOpen=false;
                 if(photo&&Btn(new Rect(568,877,364,44),L.T("ui.focusClue"),false,G.running,L.T("help.ui.focusClue"),L.T("ui.startFirst")))G.FocusOperation();
             }
-            if(Btn(new Rect(974,216,211,48),L.T("ui.agentsTab"),operationTab==0,true,L.T("help.ui.agentsTab")))operationTab=0;
-            if(Btn(new Rect(1197,216,211,48),L.T("b.synergiesTab"),operationTab==1,true,L.T("b.synergiesHelp")))operationTab=1;
+            if(Btn(new Rect(974,216,211,48),L.T("ui.agentsTab"),operationTab==0,true,L.T("help.ui.agentsTab"),selection:true))operationTab=0;
+            if(Btn(new Rect(1197,216,211,48),L.T("b.synergiesTab"),operationTab==1,true,L.T("b.synergiesHelp"),selection:true))operationTab=1;
             if(operationTab==0)OperationAgents();else OperationSynergies();
             if(G.briefing&&Btn(new Rect(974,882,434,44),L.T("start"),true,true,L.T("help.start")))G.Launch();
             Text(192,927,1216,22,!string.IsNullOrEmpty(c.lastMessage)?c.lastMessage:G.paused?L.T("paused"):L.T(G.day>=21?"x.staged":c.Parallel?"b.liveParallel":"b.liveLearn"),13,!string.IsNullOrEmpty(c.lastMessage)?red:gold);
@@ -85,5 +85,3 @@ namespace BigPigeon
         }
     }
 }
-
-

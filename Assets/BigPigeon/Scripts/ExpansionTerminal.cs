@@ -7,7 +7,7 @@ namespace BigPigeon
         void ExpansionOverlay(Rect view,BirdState bird)
         {
             var x=G.extension;float width=Mathf.Min(680,view.width-195);
-            Rect r=new Rect(view.x+12,view.y+12,width,126);Box(r,new Color(.03f,.09f,.09f,.94f));Border(r,line);
+            Rect r=new Rect(view.x+12,view.y+12,width,126);Round(r,new Color(.04f,.055f,.035f,.93f),5);Outline(r,line,1.5f,5);
             Text(r.x+12,r.y+9,width-24,29,G.Success?L.T("x.completed"):x.StateText,17,G.Success?mint:gold,true);
             int phase=Mathf.Clamp(x.Phase,0,2);
             string roles=string.Join(" + ",x.RequiredRoles.Select(RoleName).Distinct().ToArray());

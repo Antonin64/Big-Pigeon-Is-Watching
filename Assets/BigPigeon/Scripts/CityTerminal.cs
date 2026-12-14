@@ -5,12 +5,13 @@ namespace BigPigeon
     {
         void CityScreen()
         {
-            Cabinet(new Rect(100,60,1400,880));
-            Text(140,88,920,52,L.T("ct.title"),33,ink,true,title);Text(1110,97,190,40,G.funds+" cr",27,gold,true,title);
+            Backdrop();Metal(new Rect(100,60,1400,880));
+            Text(140,84,920,56,L.T("ct.title"),38,ink,false,title);
+            Well(new Rect(1110,92,194,46));Text(1122,98,170,36,G.funds+" cr",26,gold,true,mono,TextAnchor.MiddleRight);
             if(Btn(new Rect(1320,96,138,42),L.T("close"),false,true,L.T("help.close")))G.CloseCity();
             string[] tabs={"ct.buildings","ct.loadout","ct.map","t.technologies","t.sites"};
             for(int i=0;i<5;i++)if(Btn(new Rect(140+i*218,151,204,38),L.T(tabs[i]),cityMode==i,true,L.T(i<3?"ct.help."+i:i==3?"t.progression":"t.sitesHelp")))cityMode=i;
-            Box(new Rect(1030,207,428,660),bg);
+            Well(new Rect(1030,207,428,660));
             if(cityMode==3)Technologies();else if(cityMode==4)FieldConstruction();else if(cityMode==1)CityEquipment();else
             {
                 Rect map=new Rect(140,207,854,620);DrawMap(map,cityMode==2,true);
@@ -50,7 +51,7 @@ namespace BigPigeon
             {
                 string help=L.T("ct.name."+id)+"\n"+G.city.Effect(id,Mathf.Min(CitySystem.Max[id],level+1))+"\n"+G.city.CanUpgrade(id).Message;
                 if(Hotspot(r,L.T("ct.name."+id),help))citySelected=id;
-                if(selected)Text(p.x-78,p.y+33,156,43,L.T("ct.name."+id),15,selected?gold:ink,true);
+                if(selected){var name=new Rect(p.x-84,p.y+33,168,43);Round(name,new Color(.04f,.06f,.04f,.8f),3);Text(name.x+6,name.y,name.width-12,name.height,L.T("ct.name."+id),16,gold,true,null,TextAnchor.MiddleCenter);}
             }
         }
         void CityBuildingDetails()

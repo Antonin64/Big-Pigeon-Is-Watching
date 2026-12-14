@@ -29,7 +29,7 @@ namespace BigPigeon
         public CitySystem(PigeonGame game){g=game;CreateMapCamera();Ensure(false);RefreshBuildings();foreach(var b in g.birds)Mount(b);}
         void CreateMapCamera()
         {
-            mapView=new RenderTexture(1024,768,16){name="Pigeon city overview"};mapView.Create();
+            mapView=new RenderTexture(1024,768,24){name="Pigeon city overview"};mapView.Create();
             mapCamera=new GameObject("CITY OVERVIEW").AddComponent<Camera>();mapCamera.transform.SetParent(g.dynamicRoot);
             mapCamera.transform.position=new Vector3(1,40,2);mapCamera.transform.rotation=Quaternion.Euler(90,0,0);
             mapCamera.orthographic=true;mapCamera.orthographicSize=20;mapCamera.aspect=46f/40f;mapCamera.nearClipPlane=.1f;mapCamera.farClipPlane=120;
@@ -134,15 +134,27 @@ namespace BigPigeon
                 if(buildings[i]!=null){buildings[i].gameObject.SetActive(false);UnityEngine.Object.Destroy(buildings[i].gameObject);}
                 if(level==0){buildings[i]=null;continue;}
                 var root=PigeonWorld.Group("CITY "+i,g.dynamicRoot,Positions[i]).transform;buildings[i]=root;
-                float h=1.5f+level*.7f;
-                PigeonWorld.Part("Foundation",root,new Vector3(0,.15f,0),new Vector3(3.2f,.3f,2.8f),"344746");
-                PigeonWorld.Part("Building",root,new Vector3(0,h*.5f+.3f,0),new Vector3(2.7f,h,2.3f),Colors[i]);
-                PigeonWorld.Part("Roof",root,new Vector3(0,h+.5f,0),new Vector3(3.1f,.32f,2.7f),"4B6260");
-                for(int w=0;w<3;w++)PigeonWorld.Part("Window",root,new Vector3((w-1)*.7f,h*.64f,-1.17f),new Vector3(.38f,.48f,.08f),"E7D8A5");
-                if(i==4){PigeonWorld.Part("Clinic cross H",root,new Vector3(0,h*.85f,-1.25f),new Vector3(.8f,.2f,.08f),"F4EFE4");PigeonWorld.Part("Clinic cross V",root,new Vector3(0,h*.85f,-1.26f),new Vector3(.2f,.8f,.08f),"F4EFE4");}
+                AgencyBuildings.Raise(root,i,level,Colors[i]);
                 if(i==8)PigeonWorld.Bird(root,"Duck representative","4B8D83",true).transform.localPosition=new Vector3(1.8f,.1f,0);
             }
         }
+        // A constructed building never hides the pigeon that its camera follows.
+        readonly List<Renderer> hidden=new List<Renderer>();
+        public void HideBetween(Vector3 eye,Vector3 bird)
+        {
+            var ray=new Ray(eye,bird-eye);float reach=Vector3.Distance(eye,bird);
+            foreach(var root in buildings)
+            {
+                if(root==null)continue;
+                foreach(var r in root.GetComponentsInChildren<Renderer>())
+                {
+                    var box=r.bounds;box.Expand(.4f);float hit;
+                    if(!box.Contains(eye)&&!(box.IntersectRay(ray,out hit)&&hit<reach))continue;
+                    r.forceRenderingOff=true;hidden.Add(r);
+                }
+            }
+        }
+        public void ShowHidden(){foreach(var r in hidden)if(r!=null)r.forceRenderingOff=false;hidden.Clear();}
         public void Mount(BirdState b)
         {
             if(b.body==null)return;

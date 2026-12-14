@@ -30,6 +30,25 @@ namespace BigPigeon
                 EditorSceneManager.OpenScene(GameScenePath);
         }
 
+        static GameObject SaveBird()
+        {
+            var bird=PigeonWorld.Bird(null,"Pigeon Agent");
+            var prefab=PrefabUtility.SaveAsPrefabAsset(bird,"Assets/BigPigeon/Prefabs/PigeonAgent.prefab");Object.DestroyImmediate(bird);return prefab;
+        }
+
+        /// Replaces the city, its light and the bird model. The director and its settings stay as they are.
+        [MenuItem("Big Pigeon/Rebuild city in scene")]
+        public static void RebuildCity()
+        {
+            var scene=EditorSceneManager.OpenScene(GameScenePath);
+            CityMaterials.Build();
+            var old=GameObject.Find("BP | PARC DES MIETTES");if(old!=null)Object.DestroyImmediate(old);
+            PigeonWorld.Build().transform.SetAsFirstSibling();
+            foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))if(light.type==LightType.Directional)CityMaterials.Atmosphere(light);
+            Object.FindFirstObjectByType<PigeonGame>().birdPrefab=SaveBird();
+            EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Big Pigeon/Create playable scene")]
         public static void CreateScene()
         {
@@ -37,16 +56,12 @@ namespace BigPigeon
             System.IO.Directory.CreateDirectory("Assets/BigPigeon/Art");
             System.IO.Directory.CreateDirectory("Assets/BigPigeon/Prefabs");
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-            PigeonWorld.Build();
-            RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight=PigeonWorld.Hex("A6B9AD");RenderSettings.ambientIntensity=.8f;
-            RenderSettings.fog=true;RenderSettings.fogColor=PigeonWorld.Hex("B9C4AC");RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogStartDistance=35;RenderSettings.fogEndDistance=78;
-            var sun=new GameObject("Main Light / late afternoon").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.7f;sun.color=PigeonWorld.Hex("FFE5B0");sun.shadows=LightShadows.Soft;sun.shadowStrength=.55f;sun.transform.rotation=Quaternion.Euler(42,-32,0);
+            CityMaterials.Build();PigeonWorld.Build();
+            CityMaterials.Atmosphere(new GameObject("Main Light / late afternoon").AddComponent<Light>());
             var camera=new GameObject("Main Camera").AddComponent<Camera>();camera.tag="MainCamera";camera.backgroundColor=PigeonWorld.Hex("101D1F");camera.clearFlags=CameraClearFlags.SolidColor;
             camera.cullingMask=0;camera.depth=0;camera.gameObject.AddComponent<AudioListener>();camera.transform.position=new Vector3(0,20,-24);
             var root=new GameObject("BP | AGENCY DIRECTOR");var game=root.AddComponent<PigeonGame>();root.AddComponent<BunkerTerminal>();root.AddComponent<PigeonSound>();
-            var bird=PigeonWorld.Bird(null,"Pigeon Agent");
-            game.birdPrefab=PrefabUtility.SaveAsPrefabAsset(bird,"Assets/BigPigeon/Prefabs/PigeonAgent.prefab");Object.DestroyImmediate(bird);
+            game.birdPrefab=SaveBird();
             EditorSceneManager.SaveScene(scene,GameScenePath);
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(GameScenePath,true)};
             PlayerSettings.productName="Big Pigeon Is Watching";PlayerSettings.companyName="Bureau des Miettes";PlayerSettings.defaultScreenWidth=1600;PlayerSettings.defaultScreenHeight=1000;

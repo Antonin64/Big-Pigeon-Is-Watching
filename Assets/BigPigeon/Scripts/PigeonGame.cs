@@ -52,7 +52,7 @@ namespace BigPigeon
         public CityProgress cityProgress=new CityProgress();public CitySystem city;
         public PigeonPolicy policy;public PigeonSynergies synergies;public Transform dynamicRoot;
         public int ReportReward,ReportCost;
-        float dangerTick;Transform mayor;Font worldFont;bool ownsWorldFont;
+        float dangerTick;Transform mayor;Font worldFont;Material signText;bool ownsWorldFont;
         public const int LastDay=30;
         public const string SaveKey="BigPigeon.Campaign.v1";
 #if UNITY_EDITOR
@@ -170,7 +170,7 @@ namespace BigPigeon
             PigeonWorld.FitLenses(b.body);
             b.renderers=obj.GetComponentsInChildren<Renderer>();b.head=obj.transform.Find("Head");b.neck=obj.transform.Find("Neck");
             b.camera=new GameObject("POV | "+b.name).AddComponent<Camera>();b.camera.transform.SetParent(dynamicRoot);
-            b.camera.nearClipPlane=.04f;b.camera.farClipPlane=95;b.camera.clearFlags=CameraClearFlags.SolidColor;b.camera.backgroundColor=PigeonWorld.Hex("B9C4AC");b.camera.depth=-10-birds.IndexOf(b);
+            b.camera.nearClipPlane=.04f;b.camera.farClipPlane=150;b.camera.clearFlags=CameraClearFlags.Skybox;b.camera.depth=-10-birds.IndexOf(b);
             SetFeedResolution(b);b.destination=b.body.position;b.focus=b.body.position+Vector3.forward*8;b.decision=0;if(city!=null)city.Mount(b);FollowCamera(b,true);
         }
         void SetFeedResolution(BirdState b)
@@ -178,7 +178,7 @@ namespace BigPigeon
             int width=PigeonOptions.Current.feedWidth;
             if(b.feed!=null&&b.feed.width==width)return;
             if(b.feed!=null){b.feed.Release();Destroy(b.feed);}
-            b.feed=new RenderTexture(width,width*9/16,16){name="Live_"+b.name,antiAliasing=1};b.feed.Create();b.camera.targetTexture=b.feed;
+            b.feed=new RenderTexture(width,width*9/16,24){name="Live_"+b.name,antiAliasing=4};b.feed.Create();b.camera.targetTexture=b.feed;
         }
         public void RefreshWorldLanguage()
         {
@@ -187,8 +187,8 @@ namespace BigPigeon
             ownsWorldFont=PigeonOptions.Current.language!=2;
             worldFont=BunkerTerminal.TextFont(Font.GetOSInstalledFontNames(),48,!ownsWorldFont);
             if(worldFont==null)return;
-            string text=L.T("world.fries");worldFont.RequestCharactersInTexture(text,48,FontStyle.Normal);
-            foreach(var mesh in root.GetComponentsInChildren<TextMesh>(true)){mesh.font=worldFont;mesh.fontSize=48;mesh.text=text;mesh.GetComponent<Renderer>().sharedMaterial=worldFont.material;}
+            string text=L.T("world.fries");if(signText==null){var shader=Resources.Load<Shader>("City/SignText");if(shader!=null)signText=new Material(shader);}if(signText!=null)signText.mainTexture=worldFont.material.mainTexture;worldFont.RequestCharactersInTexture(text,48,FontStyle.Normal);
+            foreach(var mesh in root.GetComponentsInChildren<TextMesh>(true)){mesh.font=worldFont;mesh.fontSize=48;mesh.text=text;mesh.GetComponent<Renderer>().sharedMaterial=signText!=null?signText:worldFont.material;}
         }
         public void ApplyOptions(){RefreshWorldLanguage();foreach(var b in birds)if(b.camera!=null){SetFeedResolution(b);FollowCamera(b,true);}}
         void ResetDay()
@@ -318,7 +318,7 @@ namespace BigPigeon
                 }
                 if(k.spaceKey.wasPressedThisFrame&&running&&!mainMenu&&!help&&!optionsOpen&&!briefing&&!upgrades)paused=!paused;
             }
-            if(city!=null)city.SetMapVisible(upgrades);
+            if(city!=null){city.SetMapVisible(upgrades||mainMenu);if(mainMenu&&!upgrades)city.ShowOverview();}
             Step(Time.deltaTime*speed);
             foreach(var b in birds)if(b.camera!=null&&b.body!=null)FollowCamera(b,false);
         }
@@ -455,19 +455,20 @@ namespace BigPigeon
         }
         void BeforeCamera(ScriptableRenderContext context,Camera cam)
         {
-            foreach(var b in birds)if(b.renderers!=null)foreach(var r in b.renderers)if(r!=null)r.forceRenderingOff=PigeonOptions.Current.cameraMode==1&&cam==b.camera;
+            foreach(var b in birds)
+            {
+                if(b.renderers!=null)foreach(var r in b.renderers)if(r!=null)r.forceRenderingOff=PigeonOptions.Current.cameraMode==1&&cam==b.camera;
+                if(cam==b.camera&&PigeonOptions.Current.cameraMode!=1&&city!=null)city.HideBetween(cam.transform.position,b.body.position+Vector3.up*.6f);
+            }
         }
-        void AfterCamera(ScriptableRenderContext context,Camera cam){foreach(var b in birds)if(b.renderers!=null)foreach(var r in b.renderers)if(r!=null)r.forceRenderingOff=false;}
+        void AfterCamera(ScriptableRenderContext context,Camera cam){if(city!=null)city.ShowHidden();foreach(var b in birds)if(b.renderers!=null)foreach(var r in b.renderers)if(r!=null)r.forceRenderingOff=false;}
         void OnDestroy()
         {
             if(city!=null)city.Dispose();
             if(ownsWorldFont&&worldFont!=null)Destroy(worldFont);
+            if(signText!=null)Destroy(signText);
             RenderPipelineManager.beginCameraRendering-=BeforeCamera;RenderPipelineManager.endCameraRendering-=AfterCamera;
             foreach(var b in birds)if(b.feed!=null){b.feed.Release();Destroy(b.feed);}if(Instance==this)Instance=null;
         }
     }
 }
-
-
-
-

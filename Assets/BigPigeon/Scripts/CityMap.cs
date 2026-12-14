@@ -66,10 +66,16 @@ namespace BigPigeon
         void OpenCityView(int mode){cityMode=mode;G.OpenCity();}
         void LoadoutButton(Rect r)
         {
-            Box(r,line);GearGlyph(new Rect(r.x+7,r.y+5,r.width-14,r.height-10),G.birds[G.selected].weapon>0?G.birds[G.selected].weapon:G.birds[G.selected].utility,gold);
+            Round(r,surface,3);Outline(r,ink,1.5f,3);GearGlyph(new Rect(r.x+7,r.y+5,r.width-14,r.height-10),G.birds[G.selected].weapon>0?G.birds[G.selected].weapon:G.birds[G.selected].utility,gold);
             if(Hotspot(r,L.T("ct.loadout"),L.T("ct.help.loadout")))OpenCityView(1);
         }
         void DrawMap(Rect r,bool assign,bool wide)
+        {
+            var previous=Use(Steel);
+            MapScreen(r,assign,wide);
+            Use(previous);
+        }
+        void MapScreen(Rect r,bool assign,bool wide)
         {
             Box(r,PigeonWorld.Hex("29413B"));Border(r,line);
             if(wide&&G.city.mapView!=null){G.city.ShowOverview();GUI.DrawTexture(r,G.city.mapView,ScaleMode.StretchToFill,false);Box(r,new Color(.02f,.08f,.06f,.18f));}
@@ -92,7 +98,9 @@ namespace BigPigeon
                 if(assign&&(G.birds[G.selected].sector==z||hover==z))Disc(new Rect(p.x-radius-4,p.y-radius-4,(radius+4)*2,(radius+4)*2),G.birds[G.selected].sector==z?gold:line);
                 Disc(new Rect(p.x-radius,p.y-radius,radius*2,radius*2),panel);
                 Glyph(new Rect(p.x-radius*.7f,p.y-radius*.7f,radius*1.4f,radius*1.4f),z==0?9:z==1?6:8,c);
-                Text(p.x-(wide?70:48),z==2?p.y-radius-(wide?30:23):p.y+radius+3,wide?140:96,wide?28:20,L.T("ct.zone."+z),wide?16:12,c,true);
+                var name=new Rect(p.x-(wide?62:48),z==2?p.y-radius-(wide?30:23):p.y+radius+5,wide?124:96,wide?25:20);
+                if(wide)Round(name,new Color(.04f,.06f,.04f,.8f),3);
+                Text(name.x,name.y,name.width,name.height,L.T("ct.zone."+z),wide?16:12,c,true,null,TextAnchor.MiddleCenter);
             }
             for(int i=0;i<G.birds.Count;i++)
             {

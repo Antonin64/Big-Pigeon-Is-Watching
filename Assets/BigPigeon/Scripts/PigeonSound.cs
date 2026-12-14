@@ -20,7 +20,7 @@ namespace BigPigeon
             instance=this;ui=gameObject.AddComponent<AudioSource>();ui.playOnAwake=false;
             for(int i=0;i<voices.Length;i++){voices[i]=gameObject.AddComponent<AudioSource>();voices[i].playOnAwake=false;voices[i].spatialBlend=0;}
             alert=gameObject.AddComponent<AudioSource>();alert.playOnAwake=false;alert.priority=32;
-            tick=Tone(740,.065f,false);fallback=Tone(240,.38f,true);
+            tick=Clack();fallback=Tone(240,.38f,true);
             shot=AudioClip.Create("Cartoon shot",3308,1,22050,false);var crack=new float[3308];var noise=new System.Random(62);
             for(int i=0;i<crack.Length;i++)crack[i]=((float)noise.NextDouble()*2-1)*Mathf.Exp(-i/330f)*.6f;shot.SetData(crack,0);
             eating=Resources.LoadAll<AudioClip>("PigeonAudio/Eating");
@@ -41,6 +41,17 @@ namespace BigPigeon
             for(int i=0;i<data.Length;i++){float t=i/(float)rate;data[i]=Mathf.Sin(2*Mathf.PI*(hz*t+(bird?6*Mathf.Sin(t*17):0)))*Mathf.Sin(Mathf.PI*i/(float)data.Length)*.5f;}
             clip.SetData(data,0);return clip;
         }
+        // Typebar hitting the platen: a sharp tap, a low thump, and the return tick.
+        AudioClip Clack()
+        {
+            int rate=22050;var clip=AudioClip.Create("Typewriter key",rate/9,1,rate,false);var data=new float[clip.samples];var rng=new System.Random(47);
+            for(int i=0;i<data.Length;i++)
+            {
+                float t=i/(float)rate,late=Mathf.Max(0,t-.045f),grit=(float)rng.NextDouble()*2-1;
+                data[i]=grit*Mathf.Exp(-t*420)*.9f+Mathf.Sin(t*Mathf.PI*2*170)*Mathf.Exp(-t*70)*.5f+(t>.045f?grit*Mathf.Exp(-late*600)*.35f:0);
+            }
+            clip.SetData(data,0);return clip;
+        }
         static bool Audible {get{return !muted&&PigeonOptions.Current.effects>0;}}
         AudioClip Variant(AudioClip[] clips,ref int previous)
         {
@@ -56,6 +67,7 @@ namespace BigPigeon
         }
         public static void Click(){if(instance!=null&&Audible){instance.ApplyVolumes();instance.ui.PlayOneShot(instance.tick);}}
         public static void Coo(){if(instance!=null&&Audible)instance.Voice(instance.Variant(instance.coos,ref instance.lastCoo),.55f);}
+        public static void Line(){if(instance!=null&&Audible){instance.ApplyVolumes();instance.ui.PlayOneShot(instance.tick);instance.ui.PlayOneShot(instance.Variant(instance.coos,ref instance.lastCoo));}}
         public static void Eat(){if(instance!=null&&Audible)instance.Voice(instance.Variant(instance.eating,ref instance.lastEat),.48f);}
         public static void Alert()
         {
@@ -101,5 +113,3 @@ namespace BigPigeon
         }
     }
 }
-
-

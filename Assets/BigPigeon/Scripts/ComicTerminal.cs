@@ -7,7 +7,7 @@ namespace BigPigeon
         {
             var c=G.comic;if(c==null||!c.Enabled)return;
             float w=Mathf.Min(610,view.width-195);float h=c.Mode==ComicMode.Impostor&&!c.Exposed?132:76;
-            Rect card=new Rect(view.x+12,view.y+12,w,h);Box(card,new Color(.03f,.09f,.09f,.95f));Border(card,line);
+            Rect card=new Rect(view.x+12,view.y+12,w,h);Round(card,new Color(.04f,.055f,.035f,.93f),5);Outline(card,line,1.5f,5);
             string status=c.Resolved?L.T("j.hud.done"):c.EscortMode?L.F("j.hud.escort",Mathf.RoundToInt(c.Health),Mathf.RoundToInt(c.RouteProgress*100),L.T("ct.zone."+c.Sector)):
                 L.F(c.Mode==ComicMode.FryKing&&c.Bribes<3?"j.hud.king":c.Mode==ComicMode.Impostor&&!c.Exposed?"j.hud.crowd":"j.hud.chase",Mathf.CeilToInt(c.EscapeLeft),c.Bribes,L.T("ct.zone."+c.Sector));
             Text(card.x+12,card.y+9,w-24,36,status,17,c.Resolved?mint:gold,true);

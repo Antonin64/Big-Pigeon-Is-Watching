@@ -4,10 +4,6 @@ namespace BigPigeon
 {
     public partial class BunkerTerminal
     {
-        readonly Color orange = PigeonWorld.Hex("FF723F");
-        readonly Color paper = PigeonWorld.Hex("FFE9BC");
-        readonly Color stamp = PigeonWorld.Hex("AF371C");
-        readonly Color surface = PigeonWorld.Hex("263F48");
         float margin;
         public Rect CanvasBounds => new Rect(-margin,0,1600+2*margin,1000);
 
@@ -29,21 +25,23 @@ namespace BigPigeon
             }
         }
 
+        // Agency emblem: a lens iris with a live recording light.
         void Seal(float x, float y, float size)
         {
-            Disc(new Rect(x,y,size,size),paper);
-            Disc(new Rect(x+size*.07f,y+size*.07f,size*.86f,size*.86f),bg);
-            Disc(new Rect(x+size*.16f,y+size*.16f,size*.68f,size*.68f),paper);
+            Color light = cream, dark = PigeonWorld.Hex("191B17");
+            Disc(new Rect(x,y,size,size),light);
+            Disc(new Rect(x+size*.07f,y+size*.07f,size*.86f,size*.86f),dark);
+            Disc(new Rect(x+size*.16f,y+size*.16f,size*.68f,size*.68f),light);
             Vector2 center=new Vector2(x+size/2,y+size/2);
             for(int i=0;i<6;i++)
             {
                 float angle=i*Mathf.PI/3;
                 Vector2 ray=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
                 Vector2 start=center+new Vector2(-ray.y,ray.x)*size*.13f;
-                Segment(start,start+ray*size*.35f,size*.04f,bg);
+                Segment(start,start+ray*size*.35f,size*.04f,dark);
             }
-            Disc(new Rect(x+size*.34f,y+size*.34f,size*.32f,size*.32f),bg);
-            Disc(new Rect(x+size*.43f,y+size*.43f,size*.14f,size*.14f),orange);
+            Disc(new Rect(x+size*.34f,y+size*.34f,size*.32f,size*.32f),dark);
+            Disc(new Rect(x+size*.43f,y+size*.43f,size*.14f,size*.14f),PigeonWorld.Hex("F0563B"));
         }
 
         void Barcode(float x, float y, Color color)
@@ -55,71 +53,45 @@ namespace BigPigeon
             }
         }
 
-        void Cabinet(Rect r)
-        {
-            Shade();
-            Box(new Rect(r.x+10,r.y+12,r.width,r.height),new Color(0,0,0,.5f));
-            Box(r,panel);
-            Border(r,line);
-            Box(new Rect(r.x,r.y,r.width,5),orange);
-            Registration(r,paper);
-        }
-
-        void MainMenu()
-        {
-            const float x=476, width=648;
-            Seal(745,82,110);
-            Text(x,228,width,125,"BIG PIGEON",96,paper,true,displayFont,TextAnchor.MiddleCenter);
-            Text(x,344,width,65,"IS WATCHING",43,orange,true,displayFont,TextAnchor.MiddleCenter);
-
-            var save=G.ReadSave();
-            if(Btn(new Rect(x,475,width,76),L.T(save==null?"new":"continue"),true))
-            {
-                if(save==null)NewGame();
-                else G.ContinueCampaign();
-            }
-            if(save!=null)
-            {
-                Text(x,561,width,35,L.F("saved",save.day,save.funds),18,muted,false,mono,TextAnchor.MiddleCenter);
-                if(Btn(new Rect(x,613,width,55),L.T("new")))NewGame();
-            }
-            float y=save==null?575:684;
-            if(Btn(new Rect(x,y,220,56),L.T("guide"))){guidePage=0;G.help=true;}
-            if(Btn(new Rect(x+232,y,202,56),L.T("options")))G.OpenOptions();
-            if(Btn(new Rect(x+446,y,202,56),L.T("quit")))G.Quit();
-            Languages(new Rect(x+54,864,width-108,44));
-        }
-
         void Briefing()
         {
-            Shade();
-            Box(new Rect(202,104,1210,821),surface);
-            Box(new Rect(185,63,338,62),orange);
-            Text(211,76,300,32,L.F("brief.title",G.day),20,bg,true,mono);
-            Box(new Rect(185,108,1210,798),paper);
-            Barcode(1206,145,bg);
-            Text(237,145,920,42,L.T("agency")+"   /   "+G.Mission.eventName,18,stamp,true,mono);
-            Box(new Rect(237,195,1106,3),bg);
-            Text(237,217,1106,105,G.Mission.title,40,bg,true,title);
-            Text(237,330,1106,115,G.Mission.body,22,bg);
-            Box(new Rect(237,456,1106,136),bg);
-            Box(new Rect(237,456,7,136),orange);
-            Text(264,472,1048,28,L.T("yourMove"),17,orange,true,mono);
-            Text(264,509,1048,74,G.Hint,22,ink);
-            string note=G.tech.NewlyAvailable>=0?L.T("t.unlock."+G.tech.NewlyAvailable):G.day==1?L.T("rule.body"):G.Mission.goal;
-            Text(237,631,1106,126,note,20,bg);
-            Box(new Rect(185,784,1210,122),panel);
-            if(Btn(new Rect(237,814,485,60),L.T("start"),true))G.Launch();
+            Backdrop();
+            Use(Sheet);
+            Folder(new Rect(185,72,1210,852));
+            Text(236,42,220,30,L.F("brief.title",G.day),18,ink,true,mono);
+            PaperSheet(new Rect(204,90,1182,690));
+            PaperSheet(new Rect(185,84,1182,690));
+
+            Text(237,112,790,30,L.T("agency")+"   /   "+G.Mission.eventName,18,stamp,true);
+            Box(new Rect(237,150,790,2),ink);
+            Text(237,166,790,112,G.Mission.title,42,ink,false,title);
+            Text(237,288,790,190,G.Mission.body,22,ink);
+
+            var witness=G.birds[G.selected];
+            Print(new Rect(1068,118,262,216),witness.caught>0?null:witness.feed,3.5f);
+            PaperClip(1180,94);
+            Text(1062,350,270,28,witness.name,18,muted,false,mono,TextAnchor.MiddleCenter);
+            RubberStamp(new Rect(1072,392,252,64),L.T("stamp.secret"),stamp,-7);
+
+            Box(new Rect(237,492,1078,118),highlighter);
+            Grain(new Rect(237,492,1078,118),1);
+            Text(258,504,1036,28,L.T("yourMove"),18,stamp,true,mono);
+            Text(258,536,1036,68,G.Hint,21,ink);
+            string fact=G.tech.NewlyAvailable>=0?L.T("t.unlock."+G.tech.NewlyAvailable):G.day==1?L.T("rule.body"):G.Mission.goal;
+            Text(237,630,1078,116,fact,19,muted);
+
+            float y=818;
+            if(Btn(new Rect(212,y,500,66),L.T("start"),true))G.Launch();
             if(G.day==1)
             {
                 bool guided=G.guidedStart;
-                if(Btn(new Rect(748,814,595,60),L.T("tutorial")+"   /   "+L.T(guided?"on":"off"),false,true,L.T("help.tutorial")))
+                if(Btn(new Rect(738,y,630,66),L.T("tutorial")+"   /   "+L.T(guided?"on":"off"),false,true,L.T("help.tutorial")))
                     G.guidedStart=!guided;
             }
             else
             {
-                if(Btn(new Rect(750,814,280,60),L.T("c.dossier")))G.OpenOperations();
-                if(Btn(new Rect(1058,814,285,60),L.T("equipment")))OpenCityView(0);
+                if(Btn(new Rect(738,y,306,66),L.T("c.dossier")))G.OpenOperations();
+                if(Btn(new Rect(1062,y,306,66),L.T("equipment")))OpenCityView(0);
             }
         }
     }
