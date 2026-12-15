@@ -59,12 +59,12 @@ namespace BigPigeon
             Text(left+68, 50, 190, 32, G.TimeLabel, 23, gold, true, mono);
             if (!teaching)
             {
-                Readout(new Rect(left+262, 16, 150, 60), L.T("hud.funds"), G.funds+" cr", G.funds<0?red:gold);
-                Readout(new Rect(left+424, 16, 150, 60), L.T("c.food"), G.stock.ToString(), mint);
-                Meter(new Rect(left+596, 14, 124, 64), G.threat);
-                Text(left+734, 18, 196, 28, L.T("threat"), 16, muted);
-                Text(left+734, 46, 130, 32, Mathf.RoundToInt(G.threat*100)+" %", 25, G.threat>.6f?red:ink, true, mono);
-                if (Btn(new Rect(right-380, 19, 149, 52), L.T("ct.open"),false,true,L.T("ct.help.0"))) OpenCityView(0);
+                Readout(new Rect(left+262, 16, 140, 60), L.T("hud.funds"), G.funds+" cr", G.funds<0?red:gold);
+                Readout(new Rect(left+414, 16, 140, 60), L.T("c.food"), G.stock.ToString(), mint);
+                Meter(new Rect(left+566, 14, 124, 64), G.threat);
+                Text(left+700, 18, 150, 28, L.T("threat"), 16, muted);
+                Text(left+700, 46, 130, 32, Mathf.RoundToInt(G.threat*100)+" %", 25, G.threat>.6f?red:ink, true, mono);
+                CityShortcuts(left+862, right-232);
                 if (Btn(new Rect(right-217, 19, 84, 52), "×"+G.speed)) G.speed=G.speed==1?2:G.speed==2?4:1;
             }
             if (Btn(new Rect(right-119, 19, 119, 52), L.T("pause"))) G.paused=true;
@@ -81,6 +81,20 @@ namespace BigPigeon
             CameraBar(new Rect(left, 798, feedWidth, 64));
             Roster(new Rect(left, 876, feedWidth, 100));
             if (showOrders) Orders(new Rect(right-500, 222, 500, 754));
+        }
+
+        // Each city screen is one click away, no agent needed.
+        static readonly (string label, string help, int mode)[] cityShortcuts =
+            { ("ct.map", "ct.help.2", 2), ("ct.buildings", "ct.help.0", 0), ("t.technologies", "t.progression", 3), ("t.sites", "t.sitesHelp", 4) };
+
+        void CityShortcuts(float from, float to)
+        {
+            float gap = 8, width = (to - from - gap * (cityShortcuts.Length - 1)) / cityShortcuts.Length;
+            for (int i = 0; i < cityShortcuts.Length; i++)
+            {
+                var s = cityShortcuts[i];
+                if (Btn(new Rect(from + i * (width + gap), 19, width, 52), L.T(s.label), false, true, L.T(s.help))) OpenCityView(s.mode);
+            }
         }
 
         // Continuous teletype form, with its sprocket holes.

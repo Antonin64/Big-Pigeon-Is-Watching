@@ -16,9 +16,10 @@ namespace BigPigeon
         static readonly int[] Price={180,150,100,90,100,140,90,100,120,80,160,120};
         static readonly int[] Step={80,80,60,60,80,80,50,60,60,50,80,80};
         public static readonly Vector3[] Positions={
-            new Vector3(0,0,-11),new Vector3(-11,0,-9),new Vector3(-16,0,2),new Vector3(15,0,-8),
-            new Vector3(-16,0,12),new Vector3(16,0,12),new Vector3(12,0,4),new Vector3(2,0,15),
-            new Vector3(-7,0,14),new Vector3(-13,0,-4),new Vector3(19,0,1),new Vector3(7,0,-10)};
+            // Every plot sits on a lawn, clear of the paths, the café square and the pond.
+            new Vector3(2.6f,0,-9.6f),new Vector3(-11,0,-9.6f),new Vector3(-14.6f,0,3.6f),new Vector3(15,0,-9.6f),
+            new Vector3(-16,0,12),new Vector3(16,0,12),new Vector3(17,0,4.3f),new Vector3(5.2f,0,13.4f),
+            new Vector3(-8.4f,0,13.2f),new Vector3(-15,0,-9.6f),new Vector3(11,0,-9.6f),new Vector3(7,0,-9.6f)};
         static readonly string[] Colors={"849AA5","ADCFAB","86B8C5","D5A36C","BFD4C0","C6BDA0","E3BD73","94B9A2","7FADB4","9AB876","B78772","B9A4C5"};
         readonly Transform[] buildings=new Transform[12];
         readonly int[] rendered=Enumerable.Repeat(-1,12).ToArray();

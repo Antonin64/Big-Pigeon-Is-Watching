@@ -171,14 +171,15 @@ namespace BigPigeon
             Posters(m, new Vector3(4.4f, 0, 9.2f));
             PhoneBox(m, new Vector3(-17.7f, 0, 5.6f), 90);
 
-            foreach (var p in new[] { new Vector3(-10, 0, 4), new Vector3(0, 0, 7), new Vector3(-10, 0, -7), new Vector3(3, 0, -7) })
+            foreach (var p in new[] { new Vector3(-10, 0, 4), new Vector3(0, 0, 7), new Vector3(3, 0, -7) })
                 Bench(m, p, p.x == -10 && p.z > 0 ? 180 : p.x == 0 ? 90 : 0);
             Table(m, 6, 1, true); Table(m, 11, 2, false); Table(m, 8, -3, true); Table(m, 13, -4, false);
 
             // Full crowns stand behind the action. The south side, where the cameras fly, has bare trees.
-            Tree(m, -14.2f, 8.2f, 4.6f, true); Tree(m, 1.2f, 11.6f, 4.4f, true); Tree(m, 8.2f, 14, 5, true);
-            Tree(m, -11.6f, 15.4f, 5, true); Tree(m, 18.4f, 6.2f, 4.6f, true);
-            Tree(m, -17.6f, -2.6f, 5, false); Tree(m, -16.6f, -11.6f, 4.6f, false); Tree(m, 18.4f, -4.4f, 5, false);
+            // Trees keep clear of the gates and of the building plots (CitySystem.Positions).
+            Tree(m, -14.2f, 8.2f, 4.6f, true); Tree(m, 1.2f, 11.6f, 4.4f, true); Tree(m, 9.6f, 14.2f, 5, true);
+            Tree(m, -11.6f, 15.4f, 5, true); Tree(m, 18.6f, 8.3f, 4.6f, true);
+            Tree(m, -7.6f, -11.4f, 4.6f, false); Tree(m, 18.3f, -7.4f, 5, false);
             Tree(m, 10.6f, -12.6f, 4.4f, false); Tree(m, 18.6f, -12.2f, 4.4f, false); Tree(m, -13.9f, -12.8f, 4.2f, false);
 
             // Low hedges along the edge of the park, open at every gate.
@@ -187,8 +188,9 @@ namespace BigPigeon
             Hedge(m, West + 2, -6.8f, North - .9f, North - .9f); Hedge(m, .8f, 1, North - .9f, North - .9f); Hedge(m, 4, East - 2, North - .9f, North - .9f);
             m.Finish("Park", set);
 
-            foreach (float x in new[] { -13f, -5f, 3.4f, 11.2f }) Lamp(new Vector3(x, 0, -6.6f), x < 0 ? 1 : -1);
-            Lamp(new Vector3(-8.8f, 0, 13), 1); Lamp(new Vector3(6, 0, 10.4f), -1);
+            Lamp(new Vector3(-15.4f, 0, -6.4f), 1);
+            foreach (float x in new[] { -5f, 3.4f, 11.2f }) Lamp(new Vector3(x, 0, -6.6f), x < 0 ? 1 : -1);
+            Lamp(new Vector3(-6.4f, 0, 12.6f), 1); Lamp(new Vector3(6, 0, 10.4f), -1);
 
             for (int i = 0; i < 3; i++) Bin(i == 0 ? "BIN_07" : "Public bin", new Vector3(i == 0 ? -11 : 2 + i * 5, 0, i == 0 ? -.5f : i == 1 ? 8.6f : 12));
             for (int i = 0; i < 5; i++)

@@ -8,7 +8,7 @@ namespace BigPigeon
     {
         static readonly DeskItem[] deskOrder = { DeskItem.Recorder, DeskItem.Monitor, DeskItem.Dossier, DeskItem.Manual, DeskItem.Lamp, DeskItem.Phone, DeskItem.Door };
         SpyDesk desk;
-        DeskItem deskFocus = DeskItem.None, tagHover = DeskItem.None;
+        DeskItem deskFocus = DeskItem.None, tagHover = DeskItem.None, heard = DeskItem.None;
         Vector2 lastPointer;
         bool deskEntered, hasSave;
         float menuOpened, noteStart = -100;
@@ -41,6 +41,11 @@ namespace BigPigeon
             }
             DeskKeys();
             desk.Hovered = DeskReady ? deskFocus : DeskItem.None;
+            if (desk.Hovered != heard)
+            {
+                heard = desk.Hovered;
+                if (heard != DeskItem.None && Time.unscaledTime - menuOpened > .5f) PigeonSound.DeskHover();
+            }
 
             // Four seconds per agent, like a security monitor.
             var shown = G.birds[Mathf.FloorToInt(Time.unscaledTime / 4) % G.birds.Count];
@@ -73,17 +78,17 @@ namespace BigPigeon
         {
             if (item == DeskItem.None || !DeskReady) return;
             deskFocus = item;
-            if (item == DeskItem.Lamp) { desk.LampOn = !desk.LampOn; PigeonSound.Click(); return; }
+            if (item == DeskItem.Lamp) { desk.LampOn = !desk.LampOn; PigeonSound.Desk(item, desk.LampOn); return; }
             if (item == DeskItem.Phone)
             {
                 calls = (calls + 1) % 4;
                 desk.Ring();
-                PigeonSound.Line();
+                PigeonSound.Desk(item);
                 Note(L.T("desk.call." + calls));
                 return;
             }
             if (item == DeskItem.Monitor && !hasSave) { PigeonSound.Mistake(); Note(L.T("desk.nosave")); return; }
-            PigeonSound.Click();
+            PigeonSound.Desk(item);
             desk.Dive = item;
         }
 
@@ -141,7 +146,10 @@ namespace BigPigeon
                 if (GUI.enabled && e.type == EventType.MouseDown && e.button == 0)
                 {
                     var pixel = GUI.matrix.MultiplyPoint3x4(e.mousePosition);
-                    Choose(desk.Pick(new Vector2(pixel.x / Screen.width, 1 - pixel.y / Screen.height)));
+                    var viewport = new Vector2(pixel.x / Screen.width, 1 - pixel.y / Screen.height);
+                    var picked = desk.Pick(viewport);
+                    if (picked == DeskItem.None && desk.PickPigeon(viewport)) { desk.Ruffle(); PigeonSound.Poke(); }
+                    else Choose(picked);
                 }
             }
             MenuFade();
@@ -188,7 +196,7 @@ namespace BigPigeon
             if (main) Bulb(r.x + 16, r.center.y - 6, 12, PigeonWorld.Hex("FFC24A"), Blink(.9f));
             Text(r.x + (main ? 38 : 8), r.y, r.width - (main ? 46 : 16), r.height, words, size, letters, true, null, TextAnchor.MiddleCenter);
             if (Painting && GUI.enabled && r.Contains(Event.current.mousePosition)) tagHover = item;
-            if (Hotspot(r, words, help)) Choose(item);
+            if (Hotspot(r, words, help, true, true)) Choose(item);
             else if (active && GUI.enabled && !r.Contains(Event.current.mousePosition)) RegisterObjectHelp(help);
         }
 

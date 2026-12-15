@@ -40,7 +40,7 @@ namespace BigPigeon
         Light lamp, spill, tube, sun;
         DeskItem lastDive = DeskItem.None;
         Vector2 sway;
-        float ringing;
+        float ringing, ruffle;
         Color cityAmbient;
         bool cityFog, citySun;
         AmbientMode cityMode;
@@ -139,6 +139,15 @@ namespace BigPigeon
 
         public Vector2 Anchor(DeskItem id) => camera.WorldToViewportPoint(root.position + Find(id).anchor);
         public void Ring() { ringing = 1.1f; }
+        public void Ruffle() { ruffle = .6f; }
+
+        public bool PickPigeon(Vector2 viewport)
+        {
+            Ray ray = camera.ViewportPointToRay(viewport);
+            foreach (var part in pigeon.GetComponentsInChildren<Renderer>())
+                if (part.bounds.IntersectRay(ray)) return true;
+            return false;
+        }
         Prop Find(DeskItem id) => props.Find(p => p.id == id);
         float Glow(DeskItem id) => Find(id).glow;
 
@@ -216,6 +225,11 @@ namespace BigPigeon
             float pitch = Mathf.Clamp(-Mathf.Atan2(towards.y, new Vector2(towards.x, towards.z).magnitude) * Mathf.Rad2Deg, -30, 40);
             var wanted = Quaternion.Euler(Mathf.Round(pitch / 7) * 7, Mathf.Round(yaw / 9) * 9, 0);
             head.localRotation = Quaternion.Slerp(head.localRotation, wanted, calm ? 1 : 1 - Mathf.Exp(-dt * 20));
+            // Poked: an offended little hop and a head shake.
+            ruffle = Mathf.Max(0, ruffle - dt);
+            float shake = calm ? 0 : ruffle / .6f;
+            pigeon.localPosition = PigeonHome + Vector3.up * Mathf.Abs(Mathf.Sin(shake * Mathf.PI * 2)) * .03f * shake;
+            if (shake > 0) head.localRotation *= Quaternion.Euler(0, Mathf.Sin(Time.unscaledTime * 55) * 18 * shake, 0);
         }
 
         public void Dispose()

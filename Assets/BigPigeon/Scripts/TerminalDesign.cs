@@ -85,8 +85,9 @@ namespace BigPigeon
             if(G.day==1)
             {
                 bool guided=G.guidedStart;
-                if(Btn(new Rect(738,y,630,66),L.T("tutorial")+"   /   "+L.T(guided?"on":"off"),false,true,L.T("help.tutorial")))
+                if(Btn(new Rect(738,y,306,66),L.T("tutorial")+" / "+L.T(guided?"on":"off"),false,true,L.T("help.tutorial")))
                     G.guidedStart=!guided;
+                if(Btn(new Rect(1062,y,306,66),L.T("equipment"),false,true,L.T("ct.help.0")))OpenCityView(0);
             }
             else
             {

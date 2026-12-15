@@ -139,16 +139,18 @@ namespace BigPigeon
             BuildPigeon(t);
         }
 
+        static readonly Vector3 PigeonHome = new Vector3(-.2f, .752f, .02f);
+
         void BuildPigeon(Transform perch)
         {
             pigeon = PigeonWorld.Bird(perch, "Big Pigeon").transform;
-            pigeon.localPosition = new Vector3(-.2f, .752f, .02f);
+            pigeon.localPosition = PigeonHome;
             pigeon.localScale = Vector3.one * .46f;
             pigeon.localRotation = Quaternion.Euler(0, 180, 0);
             PigeonWorld.FitLenses(pigeon);
             head = PigeonWorld.Group("Head pivot", pigeon, new Vector3(0, .83f, .2f)).transform;
             var moving = new List<Transform>();
-            foreach (Transform part in pigeon) if (part.name == "Head" || part.name == "Beak" || part.name == "Optics") moving.Add(part);
+            foreach (Transform part in pigeon) if (part.name is "Head" or "Beak" or "Cere" or "Eye" or "Pupil" or "Optics") moving.Add(part);
             foreach (var part in moving) part.SetParent(head, true);
             // This one is undercover.
             Add("Hat brim", head, new Vector3(0, .2f, .04f), new Vector3(.5f, .018f, .5f), "3C3A31", Round);

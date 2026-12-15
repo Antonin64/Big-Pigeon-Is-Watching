@@ -1110,9 +1110,9 @@ PASS / day 07 solved through behaviors / 36,9s / 0 fries / 0 captures
 PASS / day 7 economic settlement remains consistent
 PASS / day 08 solved through behaviors / 25,5s / 0 fries / 0 captures
 PASS / day 8 economic settlement remains consistent
-PASS / day 09 solved through behaviors / 9,2s / 0 fries / 0 captures
+PASS / day 09 solved through behaviors / 11,3s / 0 fries / 0 captures
 PASS / day 9 economic settlement remains consistent
-PASS / day 10 solved through behaviors / 48,6s / 16 fries / 0 captures
+PASS / day 10 solved through behaviors / 52,6s / 16 fries / 0 captures
 PASS / day 10 economic settlement remains consistent
 PASS / day 11 solved through behaviors / 12,7s / 8 fries / 0 captures
 PASS / day 11 economic settlement remains consistent

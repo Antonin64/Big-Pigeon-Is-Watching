@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace BigPigeon
 {
-    public class PigeonSound : MonoBehaviour
+    public partial class PigeonSound : MonoBehaviour
     {
         static PigeonSound instance;
         AudioSource ui,ambience,alert;readonly AudioSource[] voices=new AudioSource[2];
@@ -109,7 +109,7 @@ namespace BigPigeon
         void OnDestroy()
         {
             if(shot!=null)Destroy(shot);if(tick!=null)Destroy(tick);if(fallback!=null)Destroy(fallback);
-            if(ambience!=null&&ambience.clip!=null)Destroy(ambience.clip);if(instance==this)instance=null;
+            if(ambience!=null&&ambience.clip!=null)Destroy(ambience.clip);ReleaseDesk();if(instance==this)instance=null;
         }
     }
 }

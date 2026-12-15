@@ -33,13 +33,13 @@ namespace BigPigeon
             var old=GUI.matrix;float angle=Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg;
             GUI.matrix=old*Matrix4x4.TRS(new Vector3(a.x,a.y,0),Quaternion.Euler(0,0,angle),Vector3.one);Box(new Rect(0,-width*.5f,Vector2.Distance(a,b),width),color);GUI.matrix=old;
         }
-        bool Hotspot(Rect r,string name,string help,bool enabled=true)
+        bool Hotspot(Rect r,string name,string help,bool enabled=true,bool silent=false)
         {
             bool old=GUI.enabled;GUI.enabled=old&&enabled;if(old)RegisterHover(r,help);
 #if UNITY_EDITOR
             interfaceMeasurements.Add(new InterfaceMeasurement{text=name,rect=r,size=16,requiredHeight=0,button=true,enabled=GUI.enabled,help=help});
 #endif
-            bool hit=GUI.Button(r,new GUIContent("",help),GUIStyle.none);GUI.enabled=old;if(hit)PigeonSound.Click();return hit;
+            bool hit=GUI.Button(r,new GUIContent("",help),GUIStyle.none);GUI.enabled=old;if(hit&&!silent)PigeonSound.Click();return hit;
         }
         void Glyph(Rect r,int kind,Color color)
         {

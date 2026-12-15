@@ -137,6 +137,11 @@ namespace BigPigeon
             else return false;
             b.destination=new Vector3(p.x,.12f,p.z);b.focus=p+Vector3.up*.7f;b.status=status;return true;
         }
+        // Painted sites: a row on the south-west lawn, the north edge of the café square, and the lawn east of the pond.
+        static readonly Vector3[] SitePlaces={
+            new Vector3(-12.2f,0,-6.9f),new Vector3(-9.65f,0,-6.9f),new Vector3(-7.1f,0,-6.9f),
+            new Vector3(5,0,4.6f),new Vector3(8.6f,0,4.6f),new Vector3(12.2f,0,4.6f),
+            new Vector3(1.5f,0,3),new Vector3(1.5f,0,5.2f),new Vector3(1.5f,0,7.4f)};
         public void Reset()
         {
             if(root!=null){root.gameObject.SetActive(false);UnityEngine.Object.Destroy(root.gameObject);}
@@ -145,7 +150,7 @@ namespace BigPigeon
             root=PigeonWorld.Group("FIELD CONSTRUCTIONS",g.dynamicRoot,Vector3.zero).transform;
             for(int z=0;z<3;z++)for(int i=0;i<3;i++)
             {
-                var pos=g.SectorPoint(z)+new Vector3((i-1)*3.2f,0,z==1?-6:-3.6f);
+                var pos=SitePlaces[z*3+i];
                 var s=new FieldSite{id=sites.Count,zone=z,position=pos};s.root=PigeonWorld.Group("Construction site "+(s.id+1),root,pos).transform;sites.Add(s);
                 // Empty sites are paint on the ground, never upright supports resembling completed perches.
                 for(int x=-1;x<=1;x+=2)for(int cornerZ=-1;cornerZ<=1;cornerZ+=2)
